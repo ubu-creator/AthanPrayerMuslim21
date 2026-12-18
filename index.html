@@ -1,478 +1,713 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TowMes©™ Professional Athan System</title>
-    <style>
-        :root {
-            --primary-red: #ff0000;
-            --active-green: #8FBC8F;
-            --sky-blue: #00bfff;
-            --dark-bg: #000000;
-            --card-bg: #090909;
-            --border-red: rgba(255, 0, 0, 0.45);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Adhan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#d4af37; --gold-hi:#f3dd8a; --gold-lo:#9a7a22;
+  --ink:#f6f0de; --muted:#a79b78;
+  --line:rgba(185,28,28,.5); --crimson:#be123c; --crimson-hi:#e11d48;
+  --card:rgba(255,250,235,.035); --card-on:rgba(212,175,55,.12);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --display:'Playfair Display', Georgia, serif;
+  --body:'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
+body{min-height:100vh;color:var(--ink);font-family:var(--body);background:#000;max-width:100%;touch-action:pan-y}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;border-radius:12px}
+.num{font-family:var(--display);font-variant-numeric:lining-nums tabular-nums}
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* ticker */
+.ticker{display:flex;align-items:center;overflow:hidden;contain:paint;max-width:100%;white-space:nowrap;height:36px;background:rgba(212,175,55,.14);border-bottom:1px solid var(--gold-lo);position:relative;z-index:2}
+.ticker-track{display:flex;align-items:center;flex:none;height:100%;color:var(--gold-hi);font-size:15px;font-weight:700;line-height:1;transform:translate3d(0,0,0)}
+.ticker-track span{display:inline-flex;align-items:center;padding-inline:32px}
+.ticker-track span::after{content:"◆";margin-inline-start:32px;color:var(--gold);font-size:9px}
 
-        html, body {
-            width: 100%;
-            min-height: 100vh;
-            overflow-x: hidden;
-            overflow-y: auto;
-            background: #000000;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+/* shell */
+.app{width:min(100%,460px);max-width:100%;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:12px}
+body[data-mode="phone"] .app{padding-inline-end:58px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+body[data-mode="phone"] .topbar{flex-wrap:nowrap;justify-content:flex-end;position:sticky;top:0;z-index:30;background:#000;padding:8px 0 6px;gap:6px}
+body[data-mode="phone"] .seg{padding:2px}
+body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(0,0,0,.4)}
+.seg button{padding:6px 12px;border-radius:999px;font-size:13px;letter-spacing:.3px;direction:ltr;white-space:nowrap;font-weight:700;color:var(--muted);transition:background .3s var(--ease),color .3s var(--ease)}
+.seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--crimson-hi),var(--crimson));color:#fff}
 
-        .marquee-box {
-            width: 100%;
-            background: #140000;
-            border-bottom: 1px solid var(--border-red);
-            padding: 4px 0;
-            font-size: 0.75rem;
-            color: #ffffff;
-            flex-shrink: 0;
-        }
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(243,221,138,.08),transparent 40%)}
 
-        .main-card {
-            position: relative;
-            z-index: 20;
-            width: 94%;
-            max-width: 440px;
-            background: var(--card-bg);
-            border-radius: 24px;
-            padding: 12px;
-            border: 1.5px solid var(--border-red);
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin: 10px auto 16px auto;
-        }
+/* clock */
+.clock{text-align:center;display:flex;flex-direction:column;gap:6px}
+.timerow{display:flex;align-items:center;justify-content:center;gap:16px}
+.analog{width:66px;height:66px;flex:none;filter:drop-shadow(0 0 10px rgba(212,175,55,.18))}
+.time{font-family:var(--display);font-weight:700;font-size:58px;line-height:1;letter-spacing:1px;color:var(--ink)}
+.time .sec{font-size:.42em;color:var(--gold);margin-inline-start:6px}
+.city{font-size:14px;color:var(--gold-hi);font-weight:700}
+.tz{display:inline-block;margin-inline-start:6px;font-size:12px;color:var(--muted);font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.dates{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dt{display:inline-flex;gap:6px;align-items:center}
+.dt b{color:var(--ink);font-weight:600}
+.dt em{font-style:normal;font-size:.82em;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
 
-        .top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
+/* next prayer */
+.next{display:flex;flex-direction:column;gap:10px;margin-top:6px;background:rgba(0,0,0,.25)}
+.next-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.label{font-size:12px;color:var(--muted);letter-spacing:.3px}
+.next-name{font-size:22px;font-weight:800;color:var(--gold-hi)}
+.countdown{font-family:var(--display);font-size:26px;font-weight:700}
+.bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));transition:width 1s linear}
 
-        .brand-title {
-            font-size: 0.9rem;
-            font-weight: 800;
-            color: var(--primary-red);
-        }
+/* prayers */
+.prayers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pr{position:relative;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(0,0,0,.25);transition:background .6s var(--ease),border-color .6s var(--ease)}
+.pr::after{content:"";position:absolute;inset:4px;border:1px solid rgba(185,28,28,.16);border-radius:12px;pointer-events:none}
+.pr .n{font-size:14px;color:#e9dcae;font-weight:700}
+.pr .t{font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink)}
+.pr.next-on{border-color:var(--gold);background:var(--card-on)}
+.pr.next-on .n{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:6px}
+.pr.sun{opacity:.75}
 
-        .tz-badge {
-            font-size: 0.7rem;
-            color: var(--sky-blue);
-            background: rgba(0, 191, 255, 0.1);
-            border: 1px solid rgba(0, 191, 255, 0.35);
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-weight: 700;
-        }
+/* controls */
+.controls{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select{width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#0b0904;font-size:15px;font-weight:600;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(0% + 16px) 52%,calc(0% + 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-inline-start:30px;outline:1px solid rgba(185,28,28,.4);outline-offset:3px}
+select option{background:#0b0904}
+.hint{font-size:12px;color:var(--muted);min-height:16px}
+.btns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.btn{padding:12px 10px;border-radius:14px;font-weight:800;font-size:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(185,28,28,.18);outline:1px solid rgba(185,28,28,.4);outline-offset:3px;transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
+.btn.primary,.btn.on{background:linear-gradient(135deg,var(--crimson-hi),var(--crimson));color:#fff;border-color:transparent}
+.vol{display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;color:var(--muted)}
+.vbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:22px;font-weight:800;color:var(--gold-hi);outline:1px solid rgba(185,28,28,.4);outline-offset:3px}
+.vval{min-width:44px;text-align:center;font-size:18px;color:var(--ink)}
 
-        .clock-box {
-            background: #050505;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 8px 10px;
-        }
+/* side scroll icon, always visible */
+.side{position:fixed;inset-inline-end:8px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:10px;padding:8px 5px;border-radius:999px;border:1px solid rgba(220,38,38,.55);background:rgba(20,4,4,.85)}
+.side button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(220,38,38,.5);background:radial-gradient(circle at 50% 35%,#7f1d1d,#2a0808);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.side button:active{background:radial-gradient(circle at 50% 35%,#b91c1c,#3a0a0a)}
+.side svg{width:18px;height:18px;stroke:#fca5a5;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 
-        .main-time {
-            font-size: clamp(2rem, 7.5vw, 3rem);
-            font-weight: 900;
-            color: #ffffff;
-            font-variant-numeric: tabular-nums;
-            line-height: 1.1;
-        }
+.foot{display:flex;justify-content:center;margin-top:6px}
+.sig{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
 
-        .next-prayer-info {
-            margin-top: 4px;
-            font-size: 0.78rem;
-            color: var(--sky-blue);
-            font-weight: 700;
-        }
+/* frames */
+.brandframe{position:relative}
+.foot .sig{position:relative;padding:6px 16px;border:1px solid var(--line);border-radius:999px}
 
-        .dates-row {
-            margin-top: 4px;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            font-size: 0.76rem;
-            flex-wrap: wrap;
-        }
+/* TV: a fixed 1920px canvas, scaled to fit any screen */
+body[data-mode="tv"] .stage{overflow:hidden;width:100%;direction:ltr}
+body[data-mode="tv"] .app{direction:rtl;width:1920px;max-width:none;min-height:1080px;margin:0;padding:40px 64px 48px;padding-inline-end:150px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"top top" "hero prayers" "ctrl ctrl" "foot foot";gap:22px 28px;align-items:stretch}
+body[data-mode="tv"] .topbar{grid-area:top}
+body[data-mode="tv"] .hero{grid-area:hero}
+body[data-mode="tv"] .prayers-wrap{grid-area:prayers}
+body[data-mode="tv"] .controls{grid-area:ctrl}
+body[data-mode="tv"] .foot{grid-area:foot}
+body[data-mode="tv"] .seg button{font-size:16px;padding:9px 18px}
+body[data-mode="tv"] .hero{display:flex;flex-direction:column;justify-content:center;gap:26px;padding:30px}
+body[data-mode="tv"] .analog{width:100px;height:100px}
+body[data-mode="tv"] .time{font-size:124px}
+body[data-mode="tv"] .city{font-size:22px}
+body[data-mode="tv"] .tz,body[data-mode="tv"] .dates{font-size:18px}
+body[data-mode="tv"] .label{font-size:16px}
+body[data-mode="tv"] .next-name{font-size:38px}
+body[data-mode="tv"] .countdown{font-size:52px}
+body[data-mode="tv"] .prayers-wrap{display:flex;flex-direction:column;gap:14px;padding:22px}
+body[data-mode="tv"] .prayers{grid-template-columns:1fr 1fr;gap:14px;flex:1}
+body[data-mode="tv"] .pr{padding:22px;flex-direction:row;justify-content:space-between;align-items:center}
+body[data-mode="tv"] .pr .n{font-size:26px}
+body[data-mode="tv"] .pr .t{font-size:50px}
+body[data-mode="tv"] .controls{flex-direction:row;flex-wrap:wrap;align-items:stretch}
+body[data-mode="tv"] .controls .row{flex:1 1 360px;grid-template-columns:1fr}
+body[data-mode="tv"] .controls .btns{flex:1 1 420px;grid-template-columns:2fr 1fr 1fr}
+body[data-mode="tv"] .vol,body[data-mode="tv"] .hint{flex-basis:100%;font-size:16px}
+body[data-mode="tv"] .vbtn{width:62px;height:62px;font-size:30px}
+body[data-mode="tv"] .vval{font-size:26px;min-width:70px}
+body[data-mode="tv"] select{font-size:20px;padding:16px 16px;padding-inline-start:40px}
+body[data-mode="tv"] .btn{font-size:20px;padding:18px 12px}
+body[data-mode="tv"] .foot{width:100%}
+body[data-mode="tv"] .ticker{height:44px}
+body[data-mode="tv"] .ticker-track{font-size:20px}
+body[data-mode="tv"] .pr.next-on{transform:scale(1.02)}
+body[data-mode="tv"] .side{inset-inline-end:24px;padding:10px 7px;gap:14px}
+body[data-mode="tv"] .side button{width:60px;height:60px}
+body[data-mode="tv"] .side svg{width:28px;height:28px}
+body[data-mode="tv"] .btn:focus-visible,body[data-mode="tv"] select:focus-visible{outline-width:3px}
 
-        .hijri-txt { color: var(--primary-red); font-weight: 700; }
-        .gregorian-txt { color: #bbbbbb; font-weight: 600; }
-
-        .selects-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
-        .custom-select {
-            width: 100%;
-            padding: 8px;
-            border-radius: 10px;
-            background: #000000;
-            color: #ffffff;
-            border: 1px solid var(--primary-red);
-            font-size: 0.78rem;
-            outline: none;
-        }
-
-        .prayer-list {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .prayer-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 7px 12px;
-            background: #111111;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            font-size: 0.85rem;
-        }
-
-        .prayer-card.active {
-            background: rgba(255, 0, 0, 0.22);
-            border-color: var(--primary-red);
-        }
-
-        .prayer-name { font-weight: 800; color: var(--primary-red); }
-        .prayer-time { font-family: monospace; font-weight: 800; color: #ffffff; font-size: 0.92rem; }
-
-        .btn-row {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .action-button {
-            flex: 1.4;
-            min-width: 120px;
-            padding: 10px 8px;
-            border-radius: 12px;
-            border: none;
-            background: var(--primary-red);
-            color: #ffffff;
-            font-size: 0.84rem;
-            font-weight: 900;
-            cursor: pointer;
-        }
-
-        .secondary-button {
-            flex: 0.9;
-            min-width: 75px;
-            padding: 10px 6px;
-            border-radius: 12px;
-            border: 1px solid rgba(0, 191, 255, 0.45);
-            background: #141414;
-            color: #ffffff;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-active {
-            background: var(--active-green) !important;
-            color: #000000 !important;
-        }
-
-        .legal-mark {
-            font-size: 0.72rem;
-            color: #999999;
-            font-weight: 700;
-            margin-top: 2px;
-        }
-
-        :focus {
-            outline: 3px solid var(--sky-blue) !important;
-            outline-offset: 1px;
-        }
-    </style>
+@media (max-width:420px){.time{font-size:50px}.prayers{gap:6px}.pr .t{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+[dir="ltr"] select{background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;padding-inline-start:12px;padding-inline-end:30px}
+[dir="ltr"] body[data-mode="tv"] select{padding-inline-end:40px}
+</style>
 </head>
-<body>
+<body data-mode="phone">
 
-    <div class="marquee-box">
-        <marquee behavior="scroll" direction="right">نداء الصلاة حسب التوقيت المحلي — العالمي +/- UTC 0</marquee>
+<div class="ticker" dir="ltr" aria-hidden="true"><div class="ticker-track" id="track"></div></div>
+
+<div class="stage" id="stage"><main class="app">
+  <header class="topbar">
+    <div class="seg" role="group">
+      <button id="langAr" type="button" data-nav data-lang="ar" aria-pressed="true">عربي</button>
+      <button id="langEn" type="button" data-nav data-lang="en" aria-pressed="false">English</button>
     </div>
-
-    <div class="main-card">
-        <div class="top-bar">
-            <h1 class="brand-title">TowMes©™ AthanPro</h1>
-            <div class="tz-badge" id="tz-badge">الدار البيضاء (UTC+0)</div>
-        </div>
-
-        <div class="clock-box">
-            <div class="main-time" id="live-clock">00:00:00</div>
-            <div class="next-prayer-info" id="next-prayer-info">--:--</div>
-            <div class="dates-row">
-                <span id="hijri-display" class="hijri-txt">جاري المزامنة...</span>
-                <span id="gregorian-display" class="gregorian-txt">-- / -- / ----</span>
-            </div>
-        </div>
-
-        <div class="selects-row">
-            <select id="country-selector" class="custom-select" onchange="changeRegion(true)">
-                <option value="AUTO">تلْقائي (GPS)</option>
-                <option value="MA" selected>المغْرب (UTC+0)</option>
-                <option value="SA">السٓعودية</option>
-                <option value="EG">مصْر</option>
-                <option value="DZ">الجَزائر</option>
-                <option value="AE">الإمَارات</option>
-                <option value="QA">قطر</option>
-                <option value="FR">فرَنسا</option>
-                <option value="ES">إسباَنيا</option>
-                <option value="DE">ألمانيا</option>
-                <option value="GB">لنْدن (UTC+0)</option>
-                <option value="TR">تركيَا</option>
-                <option value="MY">ماليزيا</option>
-                <option value="ID">إندونيِسيا</option>
-                <option value="JP">اليابَان</option>
-                <option value="US">أمريكا</option>
-                <option value="CA">كنَدا</option>
-                <option value="BR">البرَازيل</option>
-            </select>
-
-            <select id="moazin-picker" class="custom-select" onchange="loadVoice(true)">
-                <option value="https://www.islamcan.com/audio/adhan/azan1.mp3">أذان — رقم 1</option>
-                <option value="https://www.islamcan.com/audio/adhan/azan2.mp3">أذان — رقم 2</option>
-                <option value="https://www.islamcan.com/audio/adhan/azan3.mp3">أذان — رقم 3</option>
-                <option value="https://www.islamcan.com/audio/adhan/azan4.mp3">أذان — رقم 4</option>
-                <option value="https://www.islamcan.com/audio/adhan/azan5.mp3">أذان — رقم 5</option>
-                <option value="https://www.islamcan.com/audio/adhan/azan20.mp3">أذان — رقم 6</option>
-            </select>
-        </div>
-
-        <div class="prayer-list" id="prayer-container"></div>
-
-        <div class="btn-row">
-            <button class="action-button" id="master-btn" type="button" onclick="toggleSystem()">تفعيل نظام الأذان</button>
-            <button class="secondary-button" id="test-btn" type="button" onclick="testAudio()">تجربة</button>
-            <button class="secondary-button" id="stop-btn" type="button" onclick="stopAudio()">إيقاف</button>
-        </div>
-
-        <div class="legal-mark">Developed by TowMes©™</div>
+    <div class="seg" role="group">
+      <button id="modePhone" type="button" data-nav aria-pressed="true">Phone mode</button>
+      <button id="modeTv" type="button" data-nav aria-pressed="false">TV mode</button>
     </div>
+  </header>
 
-    <script>
-        const adhanAudio = new Audio();
-        let isLive = false;
-        let apiData = null;
-        let lastTrigger = "";
+  <section class="card clock hero">
+    <div class="city" id="cityLine"></div>
+    <div class="timerow">
+      <svg class="analog" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="agold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dd8a"></stop><stop offset="1" stop-color="#9a7a22"></stop></linearGradient></defs>
+        <circle cx="50" cy="50" r="47" fill="#0b0904" stroke="url(#agold)" stroke-width="3"></circle>
+        <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(212,175,55,.3)" stroke-width="1"></circle>
+        <line x1="50" y1="14" x2="50" y2="9" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="68" y1="18.82" x2="70.5" y2="14.49" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="81.18" y1="32" x2="85.51" y2="29.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="86" y1="50" x2="91" y2="50" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="81.18" y1="68" x2="85.51" y2="70.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="68" y1="81.18" x2="70.5" y2="85.51" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="50" y1="86" x2="50" y2="91" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="32" y1="81.18" x2="29.5" y2="85.51" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="18.82" y1="68" x2="14.49" y2="70.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="14" y1="50" x2="9" y2="50" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="18.82" y1="32" x2="14.49" y2="29.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="32" y1="18.82" x2="29.5" y2="14.49" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line>
+        <g id="hH"><rect x="48" y="25" width="4" height="27" rx="2" fill="url(#agold)"></rect></g>
+        <g id="hM"><rect x="49" y="16" width="2.5" height="36" rx="1.25" fill="#f6f0de"></rect></g>
+        <g id="hS"><rect x="49.3" y="12" width="1.2" height="44" fill="#d4af37"></rect></g>
+        <circle cx="50" cy="50" r="3.5" fill="url(#agold)"></circle>
+      </svg>
+      <div class="time num" id="clock">00:00<span class="sec">00</span></div>
+    </div>
+    <div class="dates">
+      <span class="dt"><em id="lblHijri"></em><b id="hijri"></b></span>
+      <span class="dt"><em id="lblGreg"></em><b id="greg"></b></span>
+    </div>
+    <div class="card next">
+      <div class="next-top">
+        <div><div class="label" id="lblNext"></div><div class="next-name" id="nextName">—</div></div>
+        <div style="text-align:end"><div class="countdown num" id="countdown">--:--:--</div></div>
+      </div>
+      <div class="bar"><i id="progress"></i></div>
+    </div>
+  </section>
 
-        const regionConfig = {
-            'MA': { lat: 33.5731, lng: -7.5898, method: 21, tzLabel: 'الدار البيضاء (UTC+0)' },
-            'SA': { lat: 24.7136, lng: 46.6753, method: 4,  tzLabel: 'مكة / الرياض (UTC+3)' },
-            'EG': { lat: 30.0444, lng: 31.2357, method: 5,  tzLabel: 'القاهرة (UTC+2)' },
-            'DZ': { lat: 36.7538, lng: 3.0588,  method: 19, tzLabel: 'الجزائر (UTC+1)' },
-            'AE': { lat: 24.4539, lng: 54.3773, method: 4,  tzLabel: 'الإمارات (UTC+4)' },
-            'QA': { lat: 25.2854, lng: 51.5310, method: 4,  tzLabel: 'قطر (UTC+3)' },
-            'FR': { lat: 48.8566, lng: 2.3522,  method: 12, tzLabel: 'باريس (UTC+1)' },
-            'ES': { lat: 40.4168, lng: -3.7038, method: 12, tzLabel: 'مدريد (UTC+1)' },
-            'DE': { lat: 52.5200, lng: 13.4050, method: 12, tzLabel: 'برلين (UTC+1)' },
-            'GB': { lat: 51.5074, lng: -0.1278, method: 12, tzLabel: 'لندن (UTC+0)' },
-            'TR': { lat: 39.9334, lng: 32.8597, method: 13, tzLabel: 'تركيا (UTC+3)' },
-            'MY': { lat: 3.1390,  lng: 101.6869,method: 3,  tzLabel: 'ماليزيا (UTC+8)' },
-            'ID': { lat: -6.2088, lng: 106.8456,method: 20, tzLabel: 'إندونيسيا (UTC+7)' },
-            'JP': { lat: 35.6762, lng: 139.6503,method: 12, tzLabel: 'طوكيو (UTC+9)' },
-            'US': { lat: 40.7128, lng: -74.0060,method: 2,  tzLabel: 'نيويورك (UTC-5)' },
-            'CA': { lat: 45.4215, lng: -75.6972,method: 2,  tzLabel: 'كندا (UTC-5)' },
-            'BR': { lat: -15.7975,lng: -47.8919,method: 2,  tzLabel: 'البرازيل (UTC-3)' }
-        };
+  <section class="prayers-wrap">
+    <div class="prayers" id="prayers"></div>
+  </section>
 
-        function savePrefs() {
-            try {
-                if (!window.localStorage) return;
-                window.localStorage.setItem('towmes_athan_region', document.getElementById('country-selector').value);
-                window.localStorage.setItem('towmes_athan_voice', document.getElementById('moazin-picker').value);
-            } catch (e) {}
+  <section class="card controls">
+    <div class="row">
+      <select id="country" data-nav aria-label=""></select>
+      <select id="muezzin" data-nav aria-label=""></select>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="btns">
+      <button id="enable" class="btn primary" type="button" data-nav></button>
+      <button id="test" class="btn" type="button" data-nav></button>
+      <button id="stop" class="btn" type="button" data-nav></button>
+    </div>
+    <div class="vol">
+      <span id="lblVol"></span>
+      <button id="volDown" class="vbtn" type="button" data-nav aria-label="-">−</button>
+      <span id="volVal" class="vval num">90</span>
+      <button id="volUp" class="vbtn" type="button" data-nav aria-label="+">+</button>
+    </div>
+  </section>
+
+  <footer class="foot"><div class="sig">Developed By TowMes™</div></footer>
+</main></div>
+
+<div class="side" aria-label="scroll">
+  <button id="sideUp" type="button" data-nav aria-label="Up">
+    <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"></path></svg>
+  </button>
+  <button id="sideDown" type="button" data-nav aria-label="Down">
+    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg>
+  </button>
+</div>
+
+<audio id="player" preload="none"></audio>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Text ---------- */
+const T = {
+  ar: { next:'الصَّلَاةُ القَادِمَة بعْد حوَالي', fajr:'الفَجْر', sunrise:'الشُّرُوق', dhuhr:'الظُّهْر', asr:'العَصْر', maghrib:'المَغْرِب', isha:'العِشَاء',
+        country:'الدَّوْلَة', muezzin:'المُؤَذِّن', enable:'تَفْعِيلُ الأَذَان', disable:'إِيقَافُ التَّفْعِيل', test:'تَجْرِبَة', stop:'إِيقَاف',
+        volume:'الصَّوْت', auto:'تِلْقَائِيّ (المَوْقِع)', loading:'جَارٍ تَحْمِيلُ المَوَاقِيت…', offline:'تَعَذَّرَ الِاتِّصَال، تُعْرَضُ آخِرُ المَوَاقِيتِ المَحْفُوظَة',
+        noSrc:'لَمْ يُضَفْ رَابِطُ هَذَا المُؤَذِّنِ بَعْد، يُشَغَّلُ جَرَسٌ بَدِيل', blocked:'المُتَصَفِّحُ يَمْنَعُ الصَّوْت، اِضْغَطْ تَجْرِبَةً وَاحِدَة',
+        on:'التَّنْبِيهُ مُفَعَّل، وَسَيُرْفَعُ الأَذَانُ فِي وَقْتِ كُلِّ صَلَاة', off:'التَّنْبِيهُ مُتَوَقِّف',
+        notifTitle:'حَانَ وَقْتُ', hijri:'الهِجْرِيّ', greg:'المِيلَادِيّ' },
+  en: { next:'Next prayer', fajr:'Fajr', sunrise:'Sunrise', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha',
+        country:'Country', muezzin:'Muezzin', enable:'Enable adhan', disable:'Turn off', test:'Test', stop:'Stop',
+        volume:'Volume', auto:'Automatic (location)', loading:'Loading prayer times…', offline:'Offline, showing the last saved times',
+        noSrc:'No audio link added for this muezzin yet, playing a built-in chime', blocked:'Your browser blocks sound, press Test once',
+        on:'Alerts on, adhan will play at each prayer time', off:'Alerts are off',
+        notifTitle:'Prayer time', hijri:'Hijri', greg:'Gregorian' }
+};
+
+/* ---------- Countries (method = calculation method, tz = city time zone) ---------- */
+const COUNTRIES = [
+  {c:'AUTO', ar:'تِلْقَائِيّ (المَوْقِع)', en:'Automatic (location)', auto:true},
+  {c:'MA', ar:'المَغْرِب · الدَّار البَيْضَاء', en:'Morocco · Casablanca', lat:33.5731, lng:-7.5898, m:21, tz:'Africa/Casablanca'},
+  {c:'SA', ar:'السُّعُودِيَّة · مَكَّة المُكَرَّمَة', en:'Saudi Arabia · Makkah', lat:21.4225, lng:39.8262, m:4, tz:'Asia/Riyadh'},
+  {c:'EG', ar:'مِصْر · القَاهِرَة', en:'Egypt · Cairo', lat:30.0444, lng:31.2357, m:5, tz:'Africa/Cairo'},
+  {c:'DZ', ar:'الجَزَائِر · الجَزَائِر العَاصِمَة', en:'Algeria · Algiers', lat:36.7538, lng:3.0588, m:19, tz:'Africa/Algiers'},
+  {c:'TN', ar:'تُونُس · تُونُس العَاصِمَة', en:'Tunisia · Tunis', lat:36.8065, lng:10.1815, m:18, tz:'Africa/Tunis'},
+  {c:'AE', ar:'الإِمَارَات · دُبَيّ', en:'UAE · Dubai', lat:25.2048, lng:55.2708, m:16, tz:'Asia/Dubai'},
+  {c:'QA', ar:'قَطَر · الدَّوْحَة', en:'Qatar · Doha', lat:25.2854, lng:51.5310, m:10, tz:'Asia/Qatar'},
+  {c:'KW', ar:'الكُوَيْت · مَدِينَةُ الكُوَيْت', en:'Kuwait · Kuwait City', lat:29.3759, lng:47.9774, m:9, tz:'Asia/Kuwait'},
+  {c:'IQ', ar:'العِرَاق · بَغْدَاد', en:'Iraq · Baghdad', lat:33.3152, lng:44.3661, m:3, tz:'Asia/Baghdad'},
+  {c:'JO', ar:'الأُرْدُن · عَمَّان', en:'Jordan · Amman', lat:31.9454, lng:35.9284, m:3, tz:'Asia/Amman'},
+  {c:'PS', ar:'فِلَسْطِين · القُدْس', en:'Palestine · Jerusalem', lat:31.7683, lng:35.2137, m:3, tz:'Asia/Jerusalem'},
+  {c:'LB', ar:'لُبْنَان · بَيْرُوت', en:'Lebanon · Beirut', lat:33.8938, lng:35.5018, m:3, tz:'Asia/Beirut'},
+  {c:'SY', ar:'سُورِيَا · دِمَشْق', en:'Syria · Damascus', lat:33.5138, lng:36.2765, m:3, tz:'Asia/Damascus'},
+  {c:'YE', ar:'اليَمَن · صَنْعَاء', en:'Yemen · Sanaa', lat:15.3694, lng:44.1910, m:4, tz:'Asia/Aden'},
+  {c:'SD', ar:'السُّودَان · الخَرْطُوم', en:'Sudan · Khartoum', lat:15.5007, lng:32.5599, m:5, tz:'Africa/Khartoum'},
+  {c:'LY', ar:'لِيبِيَا · طَرَابُلُس', en:'Libya · Tripoli', lat:32.8872, lng:13.1913, m:5, tz:'Africa/Tripoli'},
+  {c:'MR', ar:'مُورِيتَانِيَا · نَوَاكْشُوط', en:'Mauritania · Nouakchott', lat:18.0735, lng:-15.9582, m:21, tz:'Africa/Nouakchott'},
+  {c:'TR', ar:'تُرْكِيَا · أَنْقَرَة', en:'Turkey · Ankara', lat:39.9334, lng:32.8597, m:13, tz:'Europe/Istanbul'},
+  {c:'PK', ar:'بَاكِسْتَان · كَرَاتِشِي', en:'Pakistan · Karachi', lat:24.8607, lng:67.0011, m:1, tz:'Asia/Karachi'},
+  {c:'ID', ar:'إِنْدُونِيسِيَا · جَاكَرْتَا', en:'Indonesia · Jakarta', lat:-6.2088, lng:106.8456, m:20, tz:'Asia/Jakarta'},
+  {c:'MY', ar:'مَالِيزِيَا · كُوَالَالَمْبُور', en:'Malaysia · Kuala Lumpur', lat:3.1390, lng:101.6869, m:17, tz:'Asia/Kuala_Lumpur'},
+  {c:'FR', ar:'فَرَنْسَا · بَارِيس', en:'France · Paris', lat:48.8566, lng:2.3522, m:12, tz:'Europe/Paris'},
+  {c:'ES', ar:'إِسْبَانِيَا · مَدْرِيد', en:'Spain · Madrid', lat:40.4168, lng:-3.7038, m:3, tz:'Europe/Madrid'},
+  {c:'DE', ar:'أَلْمَانِيَا · بِرْلِين', en:'Germany · Berlin', lat:52.5200, lng:13.4050, m:3, tz:'Europe/Berlin'},
+  {c:'GB', ar:'بَرِيطَانِيَا · لَنْدَن', en:'United Kingdom · London', lat:51.5074, lng:-0.1278, m:15, tz:'Europe/London'},
+  {c:'US', ar:'أَمْرِيكَا · نِيوْيُورْك', en:'USA · New York', lat:40.7128, lng:-74.0060, m:2, tz:'America/New_York'},
+  {c:'CA', ar:'كَنَدَا · تُورُنْتُو', en:'Canada · Toronto', lat:43.6532, lng:-79.3832, m:2, tz:'America/Toronto'},
+  {c:'BR', ar:'البَرَازِيل · سَاوْ بَاوْلُو', en:'Brazil · São Paulo', lat:-23.5505, lng:-46.6333, m:2, tz:'America/Sao_Paulo'},
+  {c:'JP', ar:'اليَابَان · طُوكْيُو', en:'Japan · Tokyo', lat:35.6762, lng:139.6503, m:3, tz:'Asia/Tokyo'},
+  {c:'SN', ar:'السِّنِغَال · دَاكَار', en:'Senegal · Dakar', lat:14.7167, lng:-17.4677, m:3, tz:'Africa/Dakar'},
+];
+
+/* ---------- Muezzins (add the audio link in `src` when you have it) ---------- */
+const MUEZZINS = [
+  {id:'basit',  ar:'أَذَانٌ 1', en:'Adhan 1', src:'https://www.islamcan.com/audio/adhan/azan1.mp3'},
+  {id:'husary', ar:'أَذَانٌ 2', en:'Adhan 2', src:'https://www.islamcan.com/audio/adhan/azan2.mp3'},
+  {id:'minsh',  ar:'أَذَانٌ 3', en:'Adhan 3', src:'https://www.islamcan.com/audio/adhan/azan3.mp3'},
+  {id:'afasy',  ar:'أَذَانٌ 4', en:'Adhan 4', src:'https://www.islamcan.com/audio/adhan/azan4.mp3'},
+  {id:'m5', ar:'أَذَانٌ 5', en:'Adhan 5', src:'https://www.islamcan.com/audio/adhan/azan5.mp3'},
+  {id:'m6', ar:'أَذَانٌ 6', en:'Adhan 6', src:'https://www.islamcan.com/audio/adhan/azan20.mp3'},
+];
+
+const PRAYERS = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+const ADHAN_OF = ['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+const KEY = {Fajr:'fajr',Sunrise:'sunrise',Dhuhr:'dhuhr',Asr:'asr',Maghrib:'maghrib',Isha:'isha'};
+
+/* ---------- State ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('ta_'+k); return v === null ? d : v; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('ta_'+k, v); } catch(e){} }
+};
+let lang = store.get('lang', 'ar');
+let mode = store.get('mode', null) || (innerWidth >= 1100 && !matchMedia('(pointer:coarse)').matches ? 'tv' : 'phone');
+let enabled = store.get('enabled', '0') === '1';
+let countryCode = store.get('country', 'MA');
+let muezzinId = store.get('muezzin', 'basit');
+let volume = Number(store.get('volume', '90'));
+let data = null;
+let loadingKey = '';
+let lastPlayed = store.get('lastPlayed', '');
+let wakeLock = null;
+let lastTry = 0;
+
+const $ = id => document.getElementById(id);
+const t = k => (T[lang] && T[lang][k]) || T.ar[k] || k;
+const cfg = () => COUNTRIES.find(c => c.c === countryCode) || COUNTRIES[1];
+const muezzin = () => MUEZZINS.find(m => m.id === muezzinId) || MUEZZINS[0];
+const pad = n => String(n).padStart(2,'0');
+const cleanTime = s => (s || '--:--').split(' ')[0].slice(0,5);
+
+/* ---------- Time in a city ---------- */
+// Cities whose clock is fixed by the country, not by the browser's time-zone data
+const FIXED_OFFSET = {'Africa/Casablanca': 0};
+function cityNow(tz){
+  if (FIXED_OFFSET[tz] !== undefined) {
+    const d = new Date(Date.now() + FIXED_OFFSET[tz] * 3600000);
+    const p2 = n => String(n).padStart(2,'0');
+    const y = d.getUTCFullYear(), mo = p2(d.getUTCMonth()+1), da = p2(d.getUTCDate());
+    const h = d.getUTCHours(), mi = d.getUTCMinutes(), s = d.getUTCSeconds();
+    return {key:`${y}-${mo}-${da}`, dmy:`${da}-${mo}-${y}`, hm:`${p2(h)}:${p2(mi)}`, h, m:mi, s, secs:h*3600+mi*60+s};
+  }
+  const f = new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const p = {}; f.formatToParts(new Date()).forEach(x => p[x.type] = x.value);
+  return {key:`${p.year}-${p.month}-${p.day}`, dmy:`${p.day}-${p.month}-${p.year}`, hm:`${p.hour}:${p.minute}`, h:+p.hour, m:+p.minute, s:+p.second, secs:(+p.hour)*3600+(+p.minute)*60+(+p.second)};
+}
+function localeFor(l){ return l === 'ar' ? 'ar' : 'en-GB'; }
+function tzLabel(tz){
+  if (FIXED_OFFSET[tz] !== undefined) {
+    const o = FIXED_OFFSET[tz];
+    return `${tz.split('/').pop().replace(/_/g,' ')} (UTC${o >= 0 ? '+' : ''}${o})`;
+  }
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(new Date());
+    const off = (parts.find(p => p.type === 'timeZoneName') || {}).value || '';
+    return `${tz.split('/').pop().replace(/_/g,' ')} (${off.replace('GMT','UTC') || 'UTC'})`;
+  } catch(e){ return tz; }
+}
+
+/* ---------- Data ---------- */
+async function loadTimings(force){
+  const c = cfg();
+  if (c.auto) return loadAuto();
+  const nowC = cityNow(c.tz);
+  const key = nowC.key;
+  if (!force && data && data.key === key && data.c === c.c) return;
+  const cacheKey = `ta_cache_${c.c}_${key}`;
+  loadingKey = key;
+  let json = null;
+  try {
+    const cached = localStorage.getItem(cacheKey);
+    if (cached && !force) json = JSON.parse(cached);
+  } catch(e){}
+  if (!json) {
+    try {
+      const r = await fetch(`https://api.aladhan.com/v1/timings/${nowC.dmy}?latitude=${c.lat}&longitude=${c.lng}&method=${c.m}`);
+      if (!r.ok) throw new Error('http');
+      json = await r.json();
+      if (!json || !json.data) throw new Error('data');
+      try { localStorage.setItem(cacheKey, JSON.stringify(json)); } catch(e){}
+    } catch(e){ json = null; }
+  }
+  if (loadingKey !== key) return;
+  if (!json) {
+    setHint(t('offline'));
+    if (!data || data.c !== c.c) data = null;
+    return render();
+  }
+  data = {c:c.c, key, timings:json.data.timings, tz:c.tz};
+  setHint('');
+  render();
+}
+
+// Automatic: use the device location, then its own time zone
+function loadAuto(){
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const fallback = COUNTRIES[1];
+  const apply = (lat, lng, m) => {
+    const nowC = cityNow(tz);
+    fetch(`https://api.aladhan.com/v1/timings/${nowC.dmy}?latitude=${lat}&longitude=${lng}&method=${m}`)
+      .then(r => r.json()).then(j => {
+        data = {c:'AUTO', key:nowC.key, timings:j.data.timings, tz};
+        setHint(''); render();
+      }).catch(() => { setHint(t('offline')); render(); });
+  };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => apply(p.coords.latitude, p.coords.longitude, 3),
+      () => apply(fallback.lat, fallback.lng, fallback.m), {timeout:8000, maximumAge:600000});
+  } else apply(fallback.lat, fallback.lng, fallback.m);
+}
+
+/* ---------- Rendering ---------- */
+function labelsFor(c){ return c.auto ? t('auto') : (lang === 'ar' ? c.ar : c.en); }
+
+function render(){
+  const c = cfg();
+  const tz = data ? data.tz : (c.tz || Intl.DateTimeFormat().resolvedOptions().timeZone);
+  $('cityLine').innerHTML = `${labelsFor(c)} <span class="tz">${tzLabel(tz)}</span>`;
+  renderPrayers();
+  renderTicker();
+  $('hijri').textContent = new Intl.DateTimeFormat(localeFor(lang), {timeZone:tz, day:'numeric', month:'long', year:'numeric', calendar:'islamic-umalqura'}).format(new Date());
+  $('greg').textContent = new Intl.DateTimeFormat(localeFor(lang), {timeZone:tz, weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date());
+  tick();
+  fitStage();
+}
+
+function renderPrayers(){
+  const box = $('prayers');
+  if (!data) { box.innerHTML = `<div class="label" style="grid-column:1/-1;text-align:center;padding:16px">${t('loading')}</div>`; return; }
+  box.innerHTML = PRAYERS.map(p => `
+    <div class="pr ${p === 'Sunrise' ? 'sun' : ''}" data-p="${p}">
+      <span class="n">${t(KEY[p])}</span>
+      <span class="t num">${cleanTime(data.timings[p])}</span>
+    </div>`).join('');
+}
+
+/* ---------- Ticker ---------- */
+let tickerSeg = '', tickerPeriod = 0, tickerX = 0, tickerLast = 0;
+function renderTicker(){
+  const items = ['مرحبا بكم', 'Athan Pro', 'TowMes™', 'تقبل الله صلاتكم'];
+  tickerSeg = items.map(x => `<span>${x}</span>`).join('');
+  buildTicker();
+}
+function buildTicker(){
+  const track = $('track'), box = track.parentElement;
+  track.innerHTML = tickerSeg;
+  const single = track.scrollWidth || 1;
+  const copies = Math.max(2, Math.ceil(box.clientWidth * 2 / single) + 1);
+  track.innerHTML = tickerSeg.repeat(copies);
+  tickerPeriod = single;
+}
+function moveTicker(now){
+  const track = $('track');
+  const dt = Math.min(0.1, (now - tickerLast) / 1000 || 0);
+  tickerLast = now;
+  const speed = mode === 'tv' ? 90 : 70;
+  tickerX -= speed * dt;
+  if (tickerPeriod && tickerX <= -tickerPeriod) tickerX += tickerPeriod;
+  track.style.transform = `translate3d(${tickerX.toFixed(2)}px,0,0)`;
+  requestAnimationFrame(moveTicker);
+}
+requestAnimationFrame(now => { tickerLast = now; moveTicker(now); });
+window.addEventListener('resize', () => { buildTicker(); fitStage(); });
+
+/* ---------- Prayer times ---------- */
+// Next prayer in the city's own time zone
+function nextPrayer(){
+  if (!data) return null;
+  const now = cityNow(data.tz);
+  const order = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+  for (const p of order) {
+    const [h, m] = cleanTime(data.timings[p]).split(':').map(Number);
+    const secs = h*3600 + m*60;
+    if (secs > now.secs) return {p, t: cleanTime(data.timings[p]), secs};
+  }
+  // after Isha: tomorrow's Fajr
+  const [h, m] = cleanTime(data.timings.Fajr).split(':').map(Number);
+  return {p:'Fajr', t: cleanTime(data.timings.Fajr), secs: h*3600+m*60+86400};
+}
+
+function fmtCountdown(s){
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), ss = s%60;
+  return `${pad(h)}:${pad(m)}:${pad(ss)}`;
+}
+
+function tick(){
+  const c = cfg();
+  const tz = data ? data.tz : (c.tz || Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const now = cityNow(tz);
+  $('clock').innerHTML = `${now.hm}<span class="sec">${pad(now.s)}</span>`;
+  const sa = now.s*6, ma = now.m*6 + now.s*0.1, ha = (now.h % 12)*30 + now.m*0.5;
+  $('hH').setAttribute('transform', `rotate(${ha} 50 50)`);
+  $('hM').setAttribute('transform', `rotate(${ma} 50 50)`);
+  $('hS').setAttribute('transform', `rotate(${sa} 50 50)`);
+
+  // refresh the times when the city's day changes
+  if ((!data || data.key !== now.key) && Date.now() - lastTry > 30000) { lastTry = Date.now(); loadTimings(false); }
+
+  const next = nextPrayer();
+  if (next) {
+    $('nextName').textContent = t(KEY[next.p]);
+    $('lblNext').textContent = t('next');
+    const left = next.secs - now.secs;
+    $('countdown').textContent = fmtCountdown(left);
+    const span = 3*3600;
+    $('progress').style.width = Math.max(0, Math.min(100, 100 - (left/span)*100)) + '%';
+    document.querySelectorAll('.pr').forEach(el => el.classList.toggle('next-on', el.dataset.p === next.p));
+  }
+
+  // adhan trigger: once per prayer per city day
+  if (data && enabled) {
+    for (const p of ADHAN_OF) {
+      if (cleanTime(data.timings[p]) === now.hm) {
+        const id = `${data.c}-${now.key}-${p}`;
+        if (id !== lastPlayed && now.s < 90) {
+          lastPlayed = id; store.set('lastPlayed', id);
+          announce(p);
         }
+      }
+    }
+  }
+}
 
-        function loadPrefs() {
-            try {
-                if (!window.localStorage) return;
-                const savedRegion = window.localStorage.getItem('towmes_athan_region');
-                const savedVoice = window.localStorage.getItem('towmes_athan_voice');
-                const regEl = document.getElementById('country-selector');
-                const voiceEl = document.getElementById('moazin-picker');
-                if (savedRegion && regEl) regEl.value = savedRegion;
-                if (savedVoice && voiceEl) voiceEl.value = savedVoice;
-            } catch (e) {}
-        }
+/* ---------- Audio ---------- */
+const player = $('player');
+let ctx = null;
+function chime(){
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      const s = ctx.currentTime + i*0.9;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.25*volume/100 + 0.001, s + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + 2.2);
+      o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + 2.3);
+    });
+  } catch(e){}
+}
+function play(){
+  const m = muezzin();
+  if (!m.src) { setHint(t('noSrc')); chime(); return; }
+  player.src = m.src;
+  player.volume = volume/100;
+  const p = player.play();
+  if (p && p.catch) p.catch(() => { setHint(t('blocked')); chime(); });
+}
+function stopAudio(){ try { player.pause(); player.currentTime = 0; } catch(e){} }
 
-        function cleanTimeStr(str) {
-            if (!str) return "--:--";
-            return str.split(" ")[0].slice(0, 5);
-        }
+function announce(p){
+  play();
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(`${t('notifTitle')}: ${t(KEY[p])}`, {body: labelsFor(cfg()), silent: true, tag: 'adhan-'+p});
+    }
+  } catch(e){}
+}
 
-        async function fetchTimings(lat = 33.5731, lng = -7.5898, method = 21, tzLabel = 'الدار البيضاء (UTC+0)') {
-            document.getElementById('tz-badge').innerText = tzLabel;
-            try {
-                const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=${method}`);
-                const result = await res.json();
-                apiData = result.data.timings;
+// Volume: + and − in steps of 10
+function setVolume(v){
+  volume = Math.max(0, Math.min(100, Math.round(v)));
+  store.set('volume', String(volume));
+  player.volume = volume/100;
+  $('volVal').textContent = String(volume);
+}
 
-                const h = result.data.date.hijri;
-                document.getElementById('hijri-display').innerText = `${h.day} ${h.month.ar} ${h.year} هـ`;
+/* ---------- Controls ---------- */
+function setHint(msg){ $('hint').textContent = msg || (enabled ? t('on') : t('off')); }
 
-                const g = result.data.date.gregorian;
-                document.getElementById('gregorian-display').innerText = `${g.day} ${g.month.en} ${g.year} م`;
+function fillSelects(){
+  const cs = $('country');
+  cs.innerHTML = COUNTRIES.map(c => `<option value="${c.c}">${labelsFor(c)}</option>`).join('');
+  cs.value = countryCode;
+  const ms = $('muezzin');
+  ms.innerHTML = MUEZZINS.map(m => `<option value="${m.id}">${lang === 'ar' ? m.ar : m.en}</option>`).join('');
+  ms.value = muezzinId;
+}
 
-                renderPrayers();
-                updateNextPrayer(new Date());
-            } catch (e) {
-                document.getElementById('next-prayer-info').innerText = "تعذر جلب المواقيت حالياً";
-            }
-        }
+/* TV mode: the 1920px TV canvas is scaled to fit whatever screen it is on */
+function fitStage(){
+  const st = $('stage'), app = st.firstElementChild;
+  if (mode !== 'tv') { st.style.height = ''; app.style.transform = ''; app.style.transformOrigin = ''; return; }
+  const s = Math.min(1, innerWidth / 1920);
+  app.style.transformOrigin = 'top left';
+  app.style.transform = `scale(${s})`;
+  st.style.height = (app.offsetHeight * s) + 'px';
+}
 
-        function renderPrayers() {
-            if (!apiData) return;
-            const keys = {
-                Fajr: 'الفجر',
-                Dhuhr: 'الظهر',
-                Asr: 'العصر',
-                Maghrib: 'المغرب',
-                Isha: 'العشاء'
-            };
-            const container = document.getElementById('prayer-container');
-            container.innerHTML = '';
-            Object.keys(keys).forEach(k => {
-                container.innerHTML += `
-                    <div class="prayer-card" id="card-${k}">
-                        <span class="prayer-name">${keys[k]}</span>
-                        <span class="prayer-time">${cleanTimeStr(apiData[k])}</span>
-                    </div>`;
-            });
-        }
+function setTexts(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('lblHijri').textContent = t('hijri');
+  $('lblGreg').textContent = t('greg');
+  $('langAr').setAttribute('aria-pressed', lang === 'ar');
+  $('langEn').setAttribute('aria-pressed', lang === 'en');
+  $('enable').textContent = enabled ? t('disable') : t('enable');
+  $('enable').classList.toggle('on', enabled);
+  $('enable').classList.toggle('primary', !enabled);
+  $('test').textContent = t('test');
+  $('stop').textContent = t('stop');
+  $('lblVol').textContent = t('volume');
+  $('country').setAttribute('aria-label', t('country'));
+  $('muezzin').setAttribute('aria-label', t('muezzin'));
+  $('modePhone').setAttribute('aria-pressed', mode === 'phone');
+  $('modeTv').setAttribute('aria-pressed', mode === 'tv');
+  document.body.dataset.mode = mode;
+  fillSelects();
+  setHint();
+  render();
+}
 
-        function updateNextPrayer(now) {
-            if (!apiData) return;
-            const order = [
-                { key: 'Fajr', name: 'الفجر' },
-                { key: 'Dhuhr', name: 'الظهر' },
-                { key: 'Asr', name: 'العصر' },
-                { key: 'Maghrib', name: 'المغرب' },
-                { key: 'Isha', name: 'العشاء' }
-            ];
-            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+function setMode(m){ mode = m; store.set('mode', m); setTexts(); }
+function setLang(l){ lang = l; store.set('lang', l); setTexts(); }
 
-            for (const item of order) {
-                const t = cleanTimeStr(apiData[item.key]);
-                const parts = t.split(':');
-                if (parts.length === 2) {
-                    const pMins = Number(parts[0]) * 60 + Number(parts[1]);
-                    if (pMins > nowMinutes) {
-                        document.getElementById('next-prayer-info').innerText = `${item.name} (${t})`;
-                        return;
-                    }
-                }
-            }
-            document.getElementById('next-prayer-info').innerText = `الفجر (${cleanTimeStr(apiData.Fajr)})`;
-        }
+async function toggleEnable(){
+  enabled = !enabled;
+  store.set('enabled', enabled ? '1' : '0');
+  if (enabled) {
+    // unlock audio from this tap, so later adhans can play
+    player.src = muezzin().src || '';
+    if (player.src) { player.volume = 0; player.play().then(() => { player.pause(); player.volume = volume/100; }).catch(() => {}); }
+    try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch(e){}
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+  } else {
+    try { if (wakeLock) wakeLock.release(); } catch(e){}
+    wakeLock = null;
+  }
+  setTexts();
+}
+document.addEventListener('visibilitychange', async () => {
+  if (enabled && document.visibilityState === 'visible' && 'wakeLock' in navigator) {
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+  }
+  if (document.visibilityState === 'visible') tick();
+});
 
-        function loadVoice(shouldSave = false) {
-            const voiceUrl = document.getElementById('moazin-picker').value;
-            stopAudio();
-            adhanAudio.src = voiceUrl;
-            adhanAudio.load();
-            if (shouldSave) savePrefs();
-        }
+/* ---------- Side scroll icon: hold to scroll slowly, tap for a step ---------- */
+let holdRaf = 0, holdDir = 0;
+function holdStep(){ window.scrollBy(0, holdDir * 1.2); holdRaf = requestAnimationFrame(holdStep); }
+function stopHold(){ cancelAnimationFrame(holdRaf); holdRaf = 0; holdDir = 0; }
+[['sideUp', -1], ['sideDown', 1]].forEach(([id, dir]) => {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    holdDir = dir;
+    cancelAnimationFrame(holdRaf);
+    holdRaf = requestAnimationFrame(holdStep);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, stopHold));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  // keyboard / remote OK (click with no pointer): a step of the page
+  b.addEventListener('click', e => { if (e.detail === 0) window.scrollBy({top: dir * 260, behavior: 'smooth'}); });
+});
 
-        function testAudio() {
-            loadVoice(false);
-            adhanAudio.play().catch(() => {});
-        }
+/* ---------- TV remote / keyboard navigation ---------- */
+function focusables(){
+  return [...document.querySelectorAll('[data-nav]')].filter(el => !el.disabled && el.getClientRects().length > 0);
+}
+function moveFocus(dir){
+  const els = focusables();
+  const cur = document.activeElement;
+  if (!cur || !els.includes(cur)) { if (els[0]) els[0].focus(); return; }
+  const a = cur.getBoundingClientRect();
+  const ax = a.left + a.width/2, ay = a.top + a.height/2;
+  let best = null, bestScore = Infinity;
+  for (const el of els) {
+    if (el === cur) continue;
+    const b = el.getBoundingClientRect();
+    const dx = (b.left + b.width/2) - ax, dy = (b.top + b.height/2) - ay;
+    const ok = dir === 'right' ? dx > 4 : dir === 'left' ? dx < -4 : dir === 'down' ? dy > 4 : dy < -4;
+    if (!ok) continue;
+    const horiz = dir === 'left' || dir === 'right';
+    const score = (horiz ? Math.abs(dx) : Math.abs(dy)) + (horiz ? Math.abs(dy) : Math.abs(dx)) * 2;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  if (best) best.focus();
+}
+document.addEventListener('keydown', e => {
+  const map = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down'};
+  if (map[e.key]) {
+    if (document.activeElement && document.activeElement.tagName === 'SELECT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
+    e.preventDefault(); moveFocus(map[e.key]);
+  }
+  if (e.key === 'Escape' || e.key === 'Back' || e.key === 'GoBack') stopAudio();
+});
 
-        function stopAudio() {
-            try {
-                adhanAudio.pause();
-                adhanAudio.currentTime = 0;
-            } catch (e) {}
-        }
+/* ---------- Wiring ---------- */
+$('langAr').onclick = () => setLang('ar');
+$('langEn').onclick = () => setLang('en');
+$('modePhone').onclick = () => setMode('phone');
+$('modeTv').onclick = () => setMode('tv');
+$('country').onchange = e => { countryCode = e.target.value; store.set('country', countryCode); data = null; loadingKey = ''; loadTimings(true); setTexts(); };
+$('muezzin').onchange = e => { muezzinId = e.target.value; store.set('muezzin', muezzinId); setHint(); };
+$('enable').onclick = toggleEnable;
+$('test').onclick = () => { stopAudio(); play(); };
+$('stop').onclick = stopAudio;
+$('volUp').onclick = () => setVolume(volume + 10);
+$('volDown').onclick = () => setVolume(volume - 10);
 
-        function toggleSystem() {
-            const btn = document.getElementById('master-btn');
-            if (!isLive) {
-                loadVoice(false);
-                isLive = true;
-                lastTrigger = "";
-                btn.innerText = "النظام نشط";
-                btn.classList.add('btn-active');
-                adhanAudio.play().then(() => {
-                    adhanAudio.pause();
-                    adhanAudio.currentTime = 0;
-                }).catch(() => {});
-            } else {
-                isLive = false;
-                stopAudio();
-                btn.innerText = "تفعيل الأذان";
-                btn.classList.remove('btn-active');
-            }
-        }
-
-        function changeRegion(shouldSave = false) {
-            if (shouldSave) savePrefs();
-            lastTrigger = "";
-            const val = document.getElementById('country-selector').value;
-
-            if (val === "AUTO" && navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    pos => fetchTimings(pos.coords.latitude, pos.coords.longitude, 21, 'الموقع الحالي'),
-                    () => fetchTimings(33.5731, -7.5898, 21, 'الدار البيضاء (UTC+0)')
-                );
-                return;
-            }
-
-            const cfg = regionConfig[val] || regionConfig['MA'];
-            fetchTimings(cfg.lat, cfg.lng, cfg.method, cfg.tzLabel);
-        }
-
-        setInterval(() => {
-            const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
-            const currentStr = `${h}:${m}`;
-            document.getElementById('live-clock').innerText = `${h}:${m}:${s}`;
-
-            if (apiData) {
-                ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(p => {
-                    const card = document.getElementById(`card-${p}`);
-                    const pTime = cleanTimeStr(apiData[p]);
-                    if (pTime === currentStr) {
-                        if (card) card.classList.add('active');
-                        if (isLive && lastTrigger !== p && s === "00") {
-                            lastTrigger = p;
-                            adhanAudio.play().catch(() => {});
-                        }
-                    } else {
-                        if (card) card.classList.remove('active');
-                    }
-                });
-                if (s === "00") updateNextPrayer(now);
-            }
-        }, 1000);
-
-        window.addEventListener('DOMContentLoaded', () => {
-            loadPrefs();
-            loadVoice(false);
-            changeRegion(false);
-        });
-    </script>
+/* start */
+fillSelects();
+setTexts();
+setVolume(volume);
+loadTimings(false);
+setInterval(tick, 1000);
+window.addEventListener('resize', () => {
+  if (!store.get('mode', null)) {
+    const m = innerWidth >= 1100 && !matchMedia('(pointer:coarse)').matches ? 'tv' : 'phone';
+    if (m !== mode) setMode(m);
+  }
+});
+if (enabled && 'wakeLock' in navigator) navigator.wakeLock.request('screen').then(w => wakeLock = w).catch(() => {});
+})();
+</script>
 </body>
 </html>
