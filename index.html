@@ -7,33 +7,38 @@
 <title>Adhan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --gold:#d4af37; --gold-hi:#f3dd8a; --gold-lo:#9a7a22;
   --ink:#f6f0de; --muted:#a79b78;
   --line:rgba(185,28,28,.5); --crimson:#be123c; --crimson-hi:#e11d48;
+  --blue:#3b82f6; --blue-deep:#1d4ed8; --blue-dark:#0b1e4d;
   --card:rgba(255,250,235,.035); --card-on:rgba(212,175,55,.12);
   --ease:cubic-bezier(.22,.61,.36,1);
-  --display:'Playfair Display', Georgia, serif;
-  --body:'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --amiri:'Amiri', serif;
 }
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:var(--amiri)!important}
 html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
-body{min-height:100vh;color:var(--ink);font-family:var(--body);background:#000;max-width:100%;touch-action:pan-y}
+body{min-height:100vh;color:var(--ink);background:#000;max-width:100%;touch-action:pan-y pinch-zoom}
+body.modal-open{overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
-:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;border-radius:12px}
-.num{font-family:var(--display);font-variant-numeric:lining-nums tabular-nums}
+body :focus-visible{outline:2px solid var(--gold-hi)!important;outline-offset:3px;border-radius:12px}
+.num{font-variant-numeric:lining-nums tabular-nums}
 
 /* ticker */
-.ticker{display:flex;align-items:center;overflow:hidden;contain:paint;max-width:100%;white-space:nowrap;height:36px;background:rgba(212,175,55,.14);border-bottom:1px solid var(--gold-lo);position:relative;z-index:2}
-.ticker-track{display:flex;align-items:center;flex:none;height:100%;color:var(--gold-hi);font-size:15px;font-weight:700;line-height:1;transform:translate3d(0,0,0)}
+.ticker{display:flex;align-items:center;overflow:hidden;contain:paint;max-width:100%;white-space:nowrap;height:calc(36px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:#000;border-bottom:1px solid var(--gold);position:relative;z-index:2}
+.ticker-track{display:flex;align-items:center;flex:none;height:36px;color:var(--gold-hi);font-size:15px;font-weight:700;line-height:1;will-change:transform}
 .ticker-track span{display:inline-flex;align-items:center;padding-inline:32px}
 .ticker-track span::after{content:"◆";margin-inline-start:32px;color:var(--gold);font-size:9px}
+@keyframes ticker-scroll{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(var(--shift,-50%),0,0)}
+}
 
 /* shell */
-.app{width:min(100%,460px);max-width:100%;margin:0 auto;padding:14px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.app{width:min(100%,460px);max-width:100%;margin:0 auto;padding:14px 14px max(40px, calc(40px + env(safe-area-inset-bottom)));display:flex;flex-direction:column;gap:12px}
 body[data-mode="phone"] .app{padding-inline-end:58px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 body[data-mode="phone"] .topbar{flex-wrap:nowrap;justify-content:flex-end;position:sticky;top:0;z-index:30;background:#000;padding:8px 0 6px;gap:6px}
@@ -50,7 +55,7 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 .clock{text-align:center;display:flex;flex-direction:column;gap:6px}
 .timerow{display:flex;align-items:center;justify-content:center;gap:16px}
 .analog{width:66px;height:66px;flex:none;filter:drop-shadow(0 0 10px rgba(212,175,55,.18))}
-.time{font-family:var(--display);font-weight:700;font-size:58px;line-height:1;letter-spacing:1px;color:var(--ink)}
+.time{font-weight:700;font-size:58px;line-height:1;letter-spacing:1px;color:var(--ink)}
 .time .sec{font-size:.42em;color:var(--gold);margin-inline-start:6px}
 .city{font-size:14px;color:var(--gold-hi);font-weight:700}
 .tz{display:inline-block;margin-inline-start:6px;font-size:12px;color:var(--muted);font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
@@ -63,8 +68,8 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 .next{display:flex;flex-direction:column;gap:10px;margin-top:6px;background:rgba(0,0,0,.25)}
 .next-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .label{font-size:12px;color:var(--muted);letter-spacing:.3px}
-.next-name{font-size:22px;font-weight:800;color:var(--gold-hi)}
-.countdown{font-family:var(--display);font-size:26px;font-weight:700}
+.next-name{font-size:22px;font-weight:800;color:var(--gold-hi);border-bottom:2px solid var(--blue);display:inline-block;padding-bottom:2px;line-height:1.35}
+.countdown{font-size:26px;font-weight:700}
 .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));transition:width 1s linear}
 
@@ -73,7 +78,7 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 .pr{position:relative;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(0,0,0,.25);transition:background .6s var(--ease),border-color .6s var(--ease)}
 .pr::after{content:"";position:absolute;inset:4px;border:1px solid rgba(185,28,28,.16);border-radius:12px;pointer-events:none}
 .pr .n{font-size:14px;color:#e9dcae;font-weight:700}
-.pr .t{font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink)}
+.pr .t{font-size:22px;font-weight:700;color:var(--ink)}
 .pr.next-on{border-color:var(--gold);background:var(--card-on)}
 .pr.next-on .n{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:6px}
 .pr.sun{opacity:.75}
@@ -81,36 +86,112 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 /* controls */
 .controls{display:flex;flex-direction:column;gap:10px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-select{width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#0b0904;font-size:15px;font-weight:600;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(0% + 16px) 52%,calc(0% + 11px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-inline-start:30px;outline:1px solid rgba(185,28,28,.4);outline-offset:3px}
-select option{background:#0b0904}
+.picker-trigger{width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#000;font-size:15px;font-weight:600;text-align:start;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;transition:border-color .3s var(--ease),background .3s var(--ease)}
+.picker-trigger:hover{border-color:var(--gold);background:var(--card-on)}
+.picker-trigger::after{content:"▾";color:var(--gold);font-size:12px;flex-shrink:0}
+.picker-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hint{font-size:12px;color:var(--muted);min-height:16px}
 .btns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
-.btn{padding:12px 10px;border-radius:14px;font-weight:800;font-size:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(185,28,28,.18);outline:1px solid rgba(185,28,28,.4);outline-offset:3px;transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
+.btn{padding:12px 10px;border-radius:14px;font-weight:800;font-size:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px rgba(185,28,28,.18);transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease)}
 .btn.primary,.btn.on{background:linear-gradient(135deg,var(--crimson-hi),var(--crimson));color:#fff;border-color:transparent}
 .vol{display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;color:var(--muted)}
-.vbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:22px;font-weight:800;color:var(--gold-hi);outline:1px solid rgba(185,28,28,.4);outline-offset:3px}
+.vbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:22px;font-weight:800;color:var(--gold-hi)}
 .vval{min-width:44px;text-align:center;font-size:18px;color:var(--ink)}
 
-/* side scroll icon, always visible */
-.side{position:fixed;inset-inline-end:8px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:10px;padding:8px 5px;border-radius:999px;border:1px solid rgba(220,38,38,.55);background:rgba(20,4,4,.85)}
+/* library */
+.library{padding:18px}
+.lib-title{font-size:26px;font-weight:700;color:var(--gold-hi);text-align:center;margin-bottom:16px;letter-spacing:.5px;line-height:1.4;padding-bottom:12px;border-bottom:2px solid var(--blue)}
+.lib-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lib-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 16px;border-radius:18px;background:rgba(0,0,0,.35);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .3s var(--ease),background .3s var(--ease),transform .3s var(--ease);overflow:hidden;cursor:pointer}
+.lib-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(243,221,138,.1),transparent 50%)}
+.lib-card:hover{border-color:var(--gold);background:var(--card-on);transform:translateY(-2px)}
+.lib-card:active{transform:scale(.98)}
+.lib-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(243,221,138,.25),rgba(154,122,34,.15));border:1px solid var(--gold-lo);font-size:26px;filter:drop-shadow(0 2px 8px rgba(212,175,55,.2))}
+.lib-name{font-size:17px;font-weight:700;text-align:center;color:var(--ink);line-height:1.4}
+.lib-action{font-size:12px;color:var(--gold);border:1px solid var(--line);padding:4px 14px;border-radius:999px;margin-top:2px;font-weight:700;letter-spacing:.3px}
+
+/* direct cards (blue closed + yellow) */
+.direct-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.direct-card{position:relative;display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:16px;text-decoration:none;overflow:hidden;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.direct-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 55%)}
+.direct-card:active{transform:scale(.98)}
+.direct-card.blue{color:#fff;border:1px solid #3b82f6;background:linear-gradient(135deg,#1d4ed8,#0b1e4d);box-shadow:0 6px 22px rgba(59,130,246,.25)}
+.direct-card.blue:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(59,130,246,.45)}
+.direct-card.yellow{color:#000;border:1px solid #f3dd8a;background:linear-gradient(135deg,#f3dd8a,#d4af37);box-shadow:0 6px 22px rgba(212,175,55,.3);grid-column:1/-1}
+.direct-card.yellow:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(212,175,55,.5)}
+.direct-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex-shrink:0;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12)}
+.direct-card.yellow .direct-icon{border-color:rgba(0,0,0,.2);background:rgba(0,0,0,.1)}
+.direct-name{flex:1;font-size:16px;font-weight:700;line-height:1.35;text-align:start}
+.direct-action{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.15);flex-shrink:0}
+.direct-card.yellow .direct-action{border-color:rgba(0,0,0,.25);background:rgba(0,0,0,.08);color:#000}
+
+/* picker modal */
+.picker-overlay{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);padding:20px}
+.picker-overlay.open{display:grid}
+.picker{background:#000;border:1px solid var(--gold);border-radius:22px;width:min(100%,480px);max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.9)}
+.picker-head{padding:16px 20px;border-bottom:2px solid var(--blue);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.picker-title{font-size:24px;color:var(--gold-hi);font-weight:700}
+.picker-close{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);color:var(--gold-hi);font-size:14px;display:grid;place-items:center;flex-shrink:0}
+.picker-close:hover{border-color:var(--gold);background:var(--card-on)}
+.picker-list{overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+.picker-item{padding:14px 18px;border-radius:12px;border:1px solid transparent;text-align:start;color:var(--ink);font-size:16px;font-weight:600;transition:background .2s,border-color .2s;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.picker-item:hover{border-color:var(--gold);background:var(--card-on)}
+.picker-item.active{border-color:var(--gold);background:var(--card-on);color:var(--gold-hi)}
+.picker-item .check{color:var(--gold);font-size:18px;flex-shrink:0}
+
+/* qr overlay */
+.qr-overlay{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(0,0,0,.9);padding:20px}
+.qr-overlay.open{display:grid}
+.qr-box{background:#000;border:1px solid var(--gold);border-radius:22px;padding:26px;text-align:center;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.9)}
+.qr-title{font-size:24px;color:var(--gold-hi);margin-bottom:16px;font-weight:700;line-height:1.4;padding-bottom:10px;border-bottom:2px solid var(--blue)}
+.qr-img{width:240px;height:240px;border-radius:14px;background:#fff;padding:10px;display:block;margin:0 auto}
+.qr-hint{font-size:14px;color:var(--muted);margin:16px 0;font-weight:600}
+.qr-box .btn{padding:12px 24px;min-width:140px}
+
+/* web (iframe/srcdoc) overlay */
+.web-overlay{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:rgba(0,0,0,.92);backdrop-filter:blur(4px);padding:14px}
+.web-overlay.open{display:grid}
+.web-box{background:#000;border:1px solid var(--gold);border-radius:22px;width:min(100%,980px);height:min(88vh,860px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.95)}
+.web-head{padding:12px 16px;border-bottom:2px solid var(--blue);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.web-title{font-size:20px;color:var(--gold-hi);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.web-frame-wrap{position:relative;flex:1;background:#000;min-height:0}
+.web-frame{width:100%;height:100%;border:0;background:#000}
+.web-loading{position:absolute;inset:0;display:grid;place-items:center;background:#000;color:var(--gold-hi);font-size:16px;font-weight:700;pointer-events:none;text-align:center;padding:16px}
+
+/* internal web audio */
+.web-audio-bar{background:#050505;border-top:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.web-audio-bar[hidden]{display:none}
+.web-audio-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.web-audio-title{color:var(--gold-hi);font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.web-audio-stop{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold-hi);font-size:12px;font-weight:700}
+#webAudio{width:100%;height:34px}
+
+/* inner bar: QR left, URL center, browse right */
+.web-inner-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#050505;border-top:1px solid var(--line)}
+.web-url{color:var(--gold-hi);font-size:12px;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:center;flex:1;order:2;cursor:pointer}
+.web-btn{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold-hi);font-size:13px;font-weight:700;background:rgba(0,0,0,.4);flex-shrink:0}
+.web-btn:hover{border-color:var(--gold);background:var(--card-on)}
+.web-btn-qr{order:1}
+.web-btn-browse{order:3}
+.web-note{padding:6px 12px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);text-align:center;line-height:1.5;direction:ltr}
+
+/* side scroll */
+.side{position:fixed;inset-inline-end:8px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:10px;padding:8px 5px;border-radius:999px;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.9)}
 .side button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(220,38,38,.5);background:radial-gradient(circle at 50% 35%,#7f1d1d,#2a0808);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .side button:active{background:radial-gradient(circle at 50% 35%,#b91c1c,#3a0a0a)}
 .side svg{width:18px;height:18px;stroke:#fca5a5;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 
 .foot{display:flex;justify-content:center;margin-top:6px}
-.sig{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate}
+.sig{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.4px;direction:ltr;unicode-bidi:isolate;position:relative;padding:5px 14px;border:1px solid var(--line);border-radius:999px}
 
-/* frames */
-.brandframe{position:relative}
-.foot .sig{position:relative;padding:6px 16px;border:1px solid var(--line);border-radius:999px}
-
-/* TV: a fixed 1920px canvas, scaled to fit any screen */
+/* TV mode */
 body[data-mode="tv"] .stage{overflow:hidden;width:100%;direction:ltr}
-body[data-mode="tv"] .app{direction:rtl;width:1920px;max-width:none;min-height:1080px;margin:0;padding:40px 64px 48px;padding-inline-end:150px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"top top" "hero prayers" "ctrl ctrl" "foot foot";gap:22px 28px;align-items:stretch}
+body[data-mode="tv"] .app{direction:rtl;width:1920px;max-width:none;min-height:1080px;margin:0;padding:40px 64px 48px;padding-inline-end:150px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"top top" "hero prayers" "ctrl ctrl" "lib lib" "foot foot";gap:22px 28px;align-items:stretch}
 body[data-mode="tv"] .topbar{grid-area:top}
 body[data-mode="tv"] .hero{grid-area:hero}
 body[data-mode="tv"] .prayers-wrap{grid-area:prayers}
 body[data-mode="tv"] .controls{grid-area:ctrl}
+body[data-mode="tv"] .library{grid-area:lib}
 body[data-mode="tv"] .foot{grid-area:foot}
 body[data-mode="tv"] .seg button{font-size:16px;padding:9px 18px}
 body[data-mode="tv"] .hero{display:flex;flex-direction:column;justify-content:center;gap:26px;padding:30px}
@@ -132,21 +213,49 @@ body[data-mode="tv"] .controls .btns{flex:1 1 420px;grid-template-columns:2fr 1f
 body[data-mode="tv"] .vol,body[data-mode="tv"] .hint{flex-basis:100%;font-size:16px}
 body[data-mode="tv"] .vbtn{width:62px;height:62px;font-size:30px}
 body[data-mode="tv"] .vval{font-size:26px;min-width:70px}
-body[data-mode="tv"] select{font-size:20px;padding:16px 16px;padding-inline-start:40px}
+body[data-mode="tv"] .picker-trigger{font-size:20px;padding:16px}
 body[data-mode="tv"] .btn{font-size:20px;padding:18px 12px}
 body[data-mode="tv"] .foot{width:100%}
-body[data-mode="tv"] .ticker{height:44px}
-body[data-mode="tv"] .ticker-track{font-size:20px}
+body[data-mode="tv"] .ticker{height:calc(44px + env(safe-area-inset-top))}
+body[data-mode="tv"] .ticker-track{height:44px;font-size:20px}
 body[data-mode="tv"] .pr.next-on{transform:scale(1.02)}
 body[data-mode="tv"] .side{inset-inline-end:24px;padding:10px 7px;gap:14px}
 body[data-mode="tv"] .side button{width:60px;height:60px}
 body[data-mode="tv"] .side svg{width:28px;height:28px}
-body[data-mode="tv"] .btn:focus-visible,body[data-mode="tv"] select:focus-visible{outline-width:3px}
+body[data-mode="tv"] .library{padding:22px}
+body[data-mode="tv"] .lib-title{font-size:38px;margin-bottom:18px;padding-bottom:14px}
+body[data-mode="tv"] .lib-grid{grid-template-columns:repeat(2,1fr);gap:18px}
+body[data-mode="tv"] .lib-card{padding:22px 16px 20px}
+body[data-mode="tv"] .lib-icon{width:76px;height:76px;font-size:36px}
+body[data-mode="tv"] .lib-name{font-size:24px}
+body[data-mode="tv"] .lib-action{font-size:16px;padding:7px 18px}
+body[data-mode="tv"] .direct-grid{grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+body[data-mode="tv"] .direct-card{padding:20px 18px;gap:14px}
+body[data-mode="tv"] .direct-icon{width:64px;height:64px;font-size:32px}
+body[data-mode="tv"] .direct-name{font-size:22px}
+body[data-mode="tv"] .direct-action{font-size:16px;padding:8px 18px}
+body[data-mode="tv"] .direct-card.yellow{grid-column:auto}
+body[data-mode="tv"] .picker{width:min(100%,900px);max-height:85vh}
+body[data-mode="tv"] .picker-title{font-size:32px}
+body[data-mode="tv"] .picker-item{font-size:24px;padding:20px 26px}
+body[data-mode="tv"] .picker-item .check{font-size:26px}
+body[data-mode="tv"] .picker-head{padding:22px 28px}
+body[data-mode="tv"] .picker-close{width:48px;height:48px;font-size:20px}
+body[data-mode="tv"] .picker-list{padding:14px;gap:8px}
+body[data-mode="tv"] .qr-title{font-size:32px;padding-bottom:14px}
+body[data-mode="tv"] .qr-img{width:360px;height:360px}
+body[data-mode="tv"] .qr-hint{font-size:22px}
+body[data-mode="tv"] .qr-box .btn{font-size:20px;padding:16px 32px}
+body[data-mode="tv"] .web-box{width:min(96vw,1600px);height:min(90vh,920px)}
+body[data-mode="tv"] .web-title{font-size:30px}
+body[data-mode="tv"] .web-btn{height:44px;padding:0 18px;font-size:18px}
+body[data-mode="tv"] .web-url{font-size:18px}
+body[data-mode="tv"] .web-head{padding:16px 24px}
+body[data-mode="tv"] .web-inner-bar{padding:12px 20px}
+body[data-mode="tv"] .web-note{font-size:16px;padding:10px 20px}
 
-@media (max-width:420px){.time{font-size:50px}.prayers{gap:6px}.pr .t{font-size:19px}}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
-[dir="ltr"] select{background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;padding-inline-start:12px;padding-inline-end:30px}
-[dir="ltr"] body[data-mode="tv"] select{padding-inline-end:40px}
+@media (max-width:420px){.time{font-size:50px}.prayers{gap:6px}.pr .t{font-size:19px}.lib-name{font-size:15px}.direct-name{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:0s!important}}
 </style>
 </head>
 <body data-mode="phone">
@@ -160,8 +269,8 @@ body[data-mode="tv"] .btn:focus-visible,body[data-mode="tv"] select:focus-visibl
       <button id="langEn" type="button" data-nav data-lang="en" aria-pressed="false">English</button>
     </div>
     <div class="seg" role="group">
-      <button id="modePhone" type="button" data-nav aria-pressed="true">Phone mode</button>
-      <button id="modeTv" type="button" data-nav aria-pressed="false">TV mode</button>
+      <button id="modePhone" type="button" data-nav aria-pressed="true"></button>
+      <button id="modeTv" type="button" data-nav aria-pressed="false"></button>
     </div>
   </header>
 
@@ -170,7 +279,7 @@ body[data-mode="tv"] .btn:focus-visible,body[data-mode="tv"] select:focus-visibl
     <div class="timerow">
       <svg class="analog" viewBox="0 0 100 100" aria-hidden="true">
         <defs><linearGradient id="agold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dd8a"></stop><stop offset="1" stop-color="#9a7a22"></stop></linearGradient></defs>
-        <circle cx="50" cy="50" r="47" fill="#0b0904" stroke="url(#agold)" stroke-width="3"></circle>
+        <circle cx="50" cy="50" r="47" fill="#000" stroke="url(#agold)" stroke-width="3"></circle>
         <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(212,175,55,.3)" stroke-width="1"></circle>
         <line x1="50" y1="14" x2="50" y2="9" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="68" y1="18.82" x2="70.5" y2="14.49" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="81.18" y1="32" x2="85.51" y2="29.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="86" y1="50" x2="91" y2="50" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="81.18" y1="68" x2="85.51" y2="70.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="68" y1="81.18" x2="70.5" y2="85.51" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="50" y1="86" x2="50" y2="91" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="32" y1="81.18" x2="29.5" y2="85.51" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="18.82" y1="68" x2="14.49" y2="70.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="14" y1="50" x2="9" y2="50" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"></line><line x1="18.82" y1="32" x2="14.49" y2="29.5" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line><line x1="32" y1="18.82" x2="29.5" y2="14.49" stroke="#d4af37" stroke-width="1" stroke-linecap="round"></line>
         <g id="hH"><rect x="48" y="25" width="4" height="27" rx="2" fill="url(#agold)"></rect></g>
@@ -199,10 +308,10 @@ body[data-mode="tv"] .btn:focus-visible,body[data-mode="tv"] select:focus-visibl
 
   <section class="card controls">
     <div class="row">
-      <select id="country" data-nav aria-label=""></select>
-      <select id="muezzin" data-nav aria-label=""></select>
+      <button class="picker-trigger" id="countryBtn" type="button" data-nav></button>
+      <button class="picker-trigger" id="muezzinBtn" type="button" data-nav></button>
     </div>
-    <div class="hint" id="hint"></div>
+    <div class="hint" id="hint" aria-live="polite"></div>
     <div class="btns">
       <button id="enable" class="btn primary" type="button" data-nav></button>
       <button id="test" class="btn" type="button" data-nav></button>
@@ -216,19 +325,70 @@ body[data-mode="tv"] .btn:focus-visible,body[data-mode="tv"] select:focus-visibl
     </div>
   </section>
 
-  <footer class="foot"><div class="sig">Developed By TowMes™</div></footer>
+  <section class="card library">
+    <h2 class="lib-title" id="libTitle"></h2>
+    <div class="lib-grid" id="libGrid"></div>
+    <div class="direct-grid" id="directGrid"></div>
+  </section>
+
+  <footer class="foot"><div class="sig">Developed By TowMes®</div></footer>
 </main></div>
 
 <div class="side" aria-label="scroll">
-  <button id="sideUp" type="button" data-nav aria-label="Up">
+  <button id="sideUp" type="button" data-nav aria-label="">
     <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"></path></svg>
   </button>
-  <button id="sideDown" type="button" data-nav aria-label="Down">
+  <button id="sideDown" type="button" data-nav aria-label="">
     <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"></path></svg>
   </button>
 </div>
 
-<audio id="player" preload="none"></audio>
+<div class="picker-overlay" id="pickerOverlay" aria-hidden="true">
+  <div class="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="picker-head">
+      <h3 class="picker-title" id="pickerTitle"></h3>
+      <button class="picker-close" id="pickerClose" type="button" aria-label="close">✕</button>
+    </div>
+    <div class="picker-list" id="pickerList"></div>
+  </div>
+</div>
+
+<div class="qr-overlay" id="qrOverlay" aria-hidden="true">
+  <div class="qr-box" role="dialog" aria-modal="true">
+    <div class="qr-title" id="qrTitle"></div>
+    <img class="qr-img" id="qrImg" alt="QR Code">
+    <div class="qr-hint" id="qrHint"></div>
+    <button class="btn" id="qrClose" type="button" data-nav></button>
+  </div>
+</div>
+
+<div class="web-overlay" id="webOverlay" aria-hidden="true">
+  <div class="web-box" role="dialog" aria-modal="true" aria-labelledby="webTitle">
+    <div class="web-head">
+      <h3 class="web-title" id="webTitle"></h3>
+      <button class="picker-close" id="webClose" type="button" data-nav aria-label="close">✕</button>
+    </div>
+    <div class="web-frame-wrap">
+      <div class="web-loading" id="webLoading">…</div>
+      <iframe class="web-frame" id="webFrame" referrerpolicy="no-referrer" allow="autoplay; fullscreen"></iframe>
+    </div>
+    <div class="web-audio-bar" id="webAudioBar" hidden>
+      <div class="web-audio-top">
+        <span class="web-audio-title" id="webAudioTitle"></span>
+        <button class="web-audio-stop" id="webAudioStop" type="button" data-nav>إيقاف</button>
+      </div>
+      <audio id="webAudio" controls preload="none"></audio>
+    </div>
+    <div class="web-inner-bar">
+      <button class="web-btn web-btn-qr" id="webQR" type="button" data-nav>QR</button>
+      <a class="web-url" id="webUrl" href="#" data-nav></a>
+      <button class="web-btn web-btn-browse" id="webFrameBtn" type="button" data-nav>تصفح</button>
+    </div>
+    <div class="web-note">Developed By TowMes®</div>
+  </div>
+</div>
+
+<audio id="player" preload="metadata"></audio>
 
 <script>
 (() => {
@@ -236,21 +396,35 @@ body[data-mode="tv"] .btn:focus-visible,body[data-mode="tv"] select:focus-visibl
 
 /* ---------- Text ---------- */
 const T = {
-  ar: { next:'الصَّلَاةُ القَادِمَة بعْد حوَالي', fajr:'الفَجْر', sunrise:'الشُّرُوق', dhuhr:'الظُّهْر', asr:'العَصْر', maghrib:'المَغْرِب', isha:'العِشَاء',
-        country:'الدَّوْلَة', muezzin:'المُؤَذِّن', enable:'تَفْعِيلُ الأَذَان', disable:'إِيقَافُ التَّفْعِيل', test:'تَجْرِبَة', stop:'إِيقَاف',
-        volume:'الصَّوْت', auto:'تِلْقَائِيّ (المَوْقِع)', loading:'جَارٍ تَحْمِيلُ المَوَاقِيت…', offline:'تَعَذَّرَ الِاتِّصَال، تُعْرَضُ آخِرُ المَوَاقِيتِ المَحْفُوظَة',
-        noSrc:'لَمْ يُضَفْ رَابِطُ هَذَا المُؤَذِّنِ بَعْد، يُشَغَّلُ جَرَسٌ بَدِيل', blocked:'المُتَصَفِّحُ يَمْنَعُ الصَّوْت، اِضْغَطْ تَجْرِبَةً وَاحِدَة',
-        on:'التَّنْبِيهُ مُفَعَّل، وَسَيُرْفَعُ الأَذَانُ فِي وَقْتِ كُلِّ صَلَاة', off:'التَّنْبِيهُ مُتَوَقِّف',
-        notifTitle:'حَانَ وَقْتُ', hijri:'الهِجْرِيّ', greg:'المِيلَادِيّ' },
-  en: { next:'Next prayer', fajr:'Fajr', sunrise:'Sunrise', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha',
-        country:'Country', muezzin:'Muezzin', enable:'Enable adhan', disable:'Turn off', test:'Test', stop:'Stop',
-        volume:'Volume', auto:'Automatic (location)', loading:'Loading prayer times…', offline:'Offline, showing the last saved times',
-        noSrc:'No audio link added for this muezzin yet, playing a built-in chime', blocked:'Your browser blocks sound, press Test once',
-        on:'Alerts on, adhan will play at each prayer time', off:'Alerts are off',
-        notifTitle:'Prayer time', hijri:'Hijri', greg:'Gregorian' }
+  ar: {
+    next:'الصَّلَاةُ القَادِمَة بعْد حوَالي', fajr:'الفَجْر', sunrise:'الشُّرُوق', dhuhr:'الظُّهْر', asr:'العَصْر', maghrib:'المَغْرِب', isha:'العِشَاء',
+    country:'الدَّوْلَة', muezzin:'المُؤَذِّن', enable:'تَفْعِيلُ الأَذَان', disable:'إِيقَافُ التَّفْعِيل', test:'تَجْرِبَة', stop:'إِيقَاف',
+    volume:'الصَّوْت', auto:'تِلْقَائِيّ (المَوْقِع)', loading:'جَارٍ تَحْمِيلُ المَوَاقِيت…', offline:'تَعَذَّرَ الِاتِّصَال، تُعْرَضُ آخِرُ المَوَاقِيتِ المَحْفُوظَة',
+    noSrc:'يُشَغَّلُ جَرَسٌ بَدِيل', blocked:'المُتَصَفِّحُ يَمْنَعُ الصَّوْت، اِضْغَطْ تَجْرِبَةً وَاحِدَة',
+    on:'التَّنْبِيهُ مُفَعَّل، وَسَيُرْفَعُ الأَذَانُ فِي وَقْتِ كُلِّ صَلَاة', off:'التَّنْبِيهُ مُتَوَقِّف',
+    notifTitle:'حَانَ وَقْتُ', hijri:'الهِجْرِيّ', greg:'المِيلَادِيّ',
+    phoneMode:'وَضْعُ الهَاتِف', tvMode:'وَضْعُ التِّلْفَاز',
+    library:'المَكْتَبَةُ الإِسْلَامِيَّة', open:'زِيَارَة', openCard:'فَتْح', listen:'اسْتِمَاع',
+    openQR:'اِمْسَحْ الرَّمْزَ بِهَاتِفِك', close:'إِغْلَاق',
+    up:'أَعْلَى', down:'أَسْفَل', browse:'تَصَفُّح', loadingPage:'جَارٍ تَحْمِيلُ الصَّفْحَة…',
+    loadFail:'تَعَذَّرَ تَحْمِيلُ الصَّفْحَة دَاخِلَ التَّطْبِيق.'
+  },
+  en: {
+    next:'Next prayer', fajr:'Fajr', sunrise:'Sunrise', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha',
+    country:'Country', muezzin:'Muezzin', enable:'Enable adhan', disable:'Turn off', test:'Test', stop:'Stop',
+    volume:'Volume', auto:'Automatic (location)', loading:'Loading prayer times…', offline:'Offline, showing the last saved times',
+    noSrc:'Playing built-in chime', blocked:'Your browser blocks sound, press Test once',
+    on:'Alerts on, adhan will play at each prayer time', off:'Alerts are off',
+    notifTitle:'Prayer time', hijri:'Hijri', greg:'Gregorian',
+    phoneMode:'Phone mode', tvMode:'TV mode',
+    library:'Islamic Library', open:'Visit', openCard:'Open', listen:'Listen',
+    openQR:'Scan the code with your phone', close:'Close',
+    up:'Up', down:'Down', browse:'Browse', loadingPage:'Loading page…',
+    loadFail:'Could not load page inside the app.'
+  }
 };
 
-/* ---------- Countries (method = calculation method, tz = city time zone) ---------- */
+/* ---------- Countries ---------- */
 const COUNTRIES = [
   {c:'AUTO', ar:'تِلْقَائِيّ (المَوْقِع)', en:'Automatic (location)', auto:true},
   {c:'MA', ar:'المَغْرِب · الدَّار البَيْضَاء', en:'Morocco · Casablanca', lat:33.5731, lng:-7.5898, m:21, tz:'Africa/Casablanca'},
@@ -278,22 +452,49 @@ const COUNTRIES = [
   {c:'ES', ar:'إِسْبَانِيَا · مَدْرِيد', en:'Spain · Madrid', lat:40.4168, lng:-3.7038, m:3, tz:'Europe/Madrid'},
   {c:'DE', ar:'أَلْمَانِيَا · بِرْلِين', en:'Germany · Berlin', lat:52.5200, lng:13.4050, m:3, tz:'Europe/Berlin'},
   {c:'GB', ar:'بَرِيطَانِيَا · لَنْدَن', en:'United Kingdom · London', lat:51.5074, lng:-0.1278, m:15, tz:'Europe/London'},
-  {c:'US', ar:'أَمْرِيكَا · نِيوْيُورْك', en:'USA · New York', lat:40.7128, lng:-74.0060, m:2, tz:'America/New_York'},
+  {c:'US', ar:'أَمْرِيكَا · نِيُويُورْك', en:'USA · New York', lat:40.7128, lng:-74.0060, m:2, tz:'America/New_York'},
   {c:'CA', ar:'كَنَدَا · تُورُنْتُو', en:'Canada · Toronto', lat:43.6532, lng:-79.3832, m:2, tz:'America/Toronto'},
   {c:'BR', ar:'البَرَازِيل · سَاوْ بَاوْلُو', en:'Brazil · São Paulo', lat:-23.5505, lng:-46.6333, m:2, tz:'America/Sao_Paulo'},
   {c:'JP', ar:'اليَابَان · طُوكْيُو', en:'Japan · Tokyo', lat:35.6762, lng:139.6503, m:3, tz:'Asia/Tokyo'},
-  {c:'SN', ar:'السِّنِغَال · دَاكَار', en:'Senegal · Dakar', lat:14.7167, lng:-17.4677, m:3, tz:'Africa/Dakar'},
+  {c:'SN', ar:'السِّنِغَال · دَاكَار', en:'Senegal · Dakar', lat:14.7167, lng:-17.4677, m:3, tz:'Africa/Dakar'}
 ];
 
-/* ---------- Muezzins (add the audio link in `src` when you have it) ---------- */
+/* ---------- Muezzins ---------- */
 const MUEZZINS = [
-  {id:'basit',  ar:'أَذَانٌ 1', en:'Adhan 1', src:'https://www.islamcan.com/audio/adhan/azan1.mp3'},
-  {id:'husary', ar:'أَذَانٌ 2', en:'Adhan 2', src:'https://www.islamcan.com/audio/adhan/azan2.mp3'},
-  {id:'minsh',  ar:'أَذَانٌ 3', en:'Adhan 3', src:'https://www.islamcan.com/audio/adhan/azan3.mp3'},
-  {id:'afasy',  ar:'أَذَانٌ 4', en:'Adhan 4', src:'https://www.islamcan.com/audio/adhan/azan4.mp3'},
-  {id:'m5', ar:'أَذَانٌ 5', en:'Adhan 5', src:'https://www.islamcan.com/audio/adhan/azan5.mp3'},
-  {id:'m6', ar:'أَذَانٌ 6', en:'Adhan 6', src:'https://www.islamcan.com/audio/adhan/azan20.mp3'},
+  {id:'1',  ar:'نموذج 1',  en:'Model 1',  src:'https://www.islamcan.com/audio/adhan/azan1.mp3'},
+  {id:'2',  ar:'نموذج 2',  en:'Model 2',  src:'https://www.islamcan.com/audio/adhan/azan2.mp3'},
+  {id:'3',  ar:'نموذج 3',  en:'Model 3',  src:'https://www.islamcan.com/audio/adhan/azan3.mp3'},
+  {id:'4',  ar:'نموذج 4',  en:'Model 4',  src:'https://www.islamcan.com/audio/adhan/azan4.mp3'},
+  {id:'5',  ar:'نموذج 5',  en:'Model 5',  src:'https://www.islamcan.com/audio/adhan/azan5.mp3'},
+  {id:'6',  ar:'نموذج 6',  en:'Model 6',  src:'https://www.islamcan.com/audio/adhan/azan20.mp3'},
+  {id:'7',  ar:'نموذج 7',  en:'Model 7',  src:'https://www.islamcan.com/audio/adhan/azan6.mp3'},
+  {id:'8',  ar:'نموذج 8',  en:'Model 8',  src:'https://www.islamcan.com/audio/adhan/azan7.mp3'},
+  {id:'9',  ar:'نموذج 9',  en:'Model 9',  src:'https://www.islamcan.com/audio/adhan/azan8.mp3'},
+  {id:'10', ar:'نموذج 10', en:'Model 10', src:'https://www.islamcan.com/audio/adhan/azan9.mp3'},
+  {id:'chime', ar:'جرس (اختبار الصوت)', en:'Chime (Sound Test)', src:''}
 ];
+
+/* ---------- Portals (internal iframe) ---------- */
+const PORTALS = [
+  {icon:'📖', ar:'المصحف الشريف', en:'Holy Quran', url:'https://surahquran.com/'},
+  {icon:'🎙️', ar:'محمد صديق المنشاوي', en:'Mohamed Siddiq Al-Minshawi', url:'https://www.mp3quran.net/ar/minsh'}
+];
+
+/* ---------- Direct blue cards (internal proxy -> fallback iframe) ---------- */
+const DIRECT_BLUE = [
+  {icon:'🎙️', ar:'عبد الباسط عبد الصمد', en:'Abdul Basit Abdul Samad',
+   primary:'https://surahquran.com/mp3/Abdulbaset/', fallback:'https://www.mp3quran.net/ar/abdulbasit'},
+  {icon:'🎙️', ar:'محمود خليل الحصري', en:'Mahmoud Khalil Al-Husary',
+   primary:'https://surahquran.com/mp3/Al-Hussary/', fallback:'https://www.mp3quran.net/ar/hosary'}
+];
+
+/* ---------- Yellow apps card ---------- */
+const APPS_DIRECT = {
+  icon:'📱',
+  ar:'حمّل تطبيقاتنا هنا',
+  en:'Download our apps',
+  url:'https://ubu-creator.github.io/AppsTowMes-/'
+};
 
 const PRAYERS = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
 const ADHAN_OF = ['Fajr','Dhuhr','Asr','Maghrib','Isha'];
@@ -304,17 +505,38 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('ta_'+k); return v === null ? d : v; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('ta_'+k, v); } catch(e){} }
 };
+
+function detectDeviceMode(){
+  const ua = navigator.userAgent || '';
+  const isTVUA = /TV|SmartTV|GoogleTV|Android TV|Web0S|Tizen|HbbTV|BRAVIA|AOSP on TV|TV Box/i.test(ua);
+  const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+  const hasTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  const bigScreen = Math.max(window.screen.width, window.screen.height, window.innerWidth) >= 1100;
+  if (isTVUA) return 'tv';
+  if (bigScreen && !coarse && !hasTouch) return 'tv';
+  return 'phone';
+}
+
 let lang = store.get('lang', 'ar');
-let mode = store.get('mode', null) || (innerWidth >= 1100 && !matchMedia('(pointer:coarse)').matches ? 'tv' : 'phone');
+let mode = detectDeviceMode();
 let enabled = store.get('enabled', '0') === '1';
 let countryCode = store.get('country', 'MA');
-let muezzinId = store.get('muezzin', 'basit');
+let muezzinId = store.get('muezzin', '1');
 let volume = Number(store.get('volume', '90'));
 let data = null;
 let loadingKey = '';
 let lastPlayed = store.get('lastPlayed', '');
 let wakeLock = null;
 let lastTry = 0;
+let pickerType = null;
+let pickerReturnFocus = null;
+
+let webLoadSeq = 0;
+let webCurrentUrl = '';
+let webCurrentTitle = '';
+let webCurrentType = 'iframe'; // 'iframe' | 'srcdoc'
+let webCurrentSrcdoc = '';
+let webReturnFocus = null;
 
 const $ = id => document.getElementById(id);
 const t = k => (T[lang] && T[lang][k]) || T.ar[k] || k;
@@ -323,8 +545,7 @@ const muezzin = () => MUEZZINS.find(m => m.id === muezzinId) || MUEZZINS[0];
 const pad = n => String(n).padStart(2,'0');
 const cleanTime = s => (s || '--:--').split(' ')[0].slice(0,5);
 
-/* ---------- Time in a city ---------- */
-// Cities whose clock is fixed by the country, not by the browser's time-zone data
+/* ---------- Time (Morocco = UTC+0 always) ---------- */
 const FIXED_OFFSET = {'Africa/Casablanca': 0};
 function cityNow(tz){
   if (FIXED_OFFSET[tz] !== undefined) {
@@ -385,15 +606,27 @@ async function loadTimings(force){
   render();
 }
 
-// Automatic: use the device location, then its own time zone
 function loadAuto(){
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const fallback = COUNTRIES[1];
+  const nowC = cityNow(tz);
+  const cacheKey = 'ta_cache_AUTO_' + nowC.key;
+  try {
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      const j = JSON.parse(cached);
+      if (j && j.data && j.data.timings) {
+        data = {c:'AUTO', key:nowC.key, timings:j.data.timings, tz};
+        render();
+        return;
+      }
+    }
+  } catch(e){}
   const apply = (lat, lng, m) => {
-    const nowC = cityNow(tz);
     fetch(`https://api.aladhan.com/v1/timings/${nowC.dmy}?latitude=${lat}&longitude=${lng}&method=${m}`)
       .then(r => r.json()).then(j => {
         data = {c:'AUTO', key:nowC.key, timings:j.data.timings, tz};
+        try { localStorage.setItem(cacheKey, JSON.stringify(j)); } catch(e){}
         setHint(''); render();
       }).catch(() => { setHint(t('offline')); render(); });
   };
@@ -412,6 +645,7 @@ function render(){
   $('cityLine').innerHTML = `${labelsFor(c)} <span class="tz">${tzLabel(tz)}</span>`;
   renderPrayers();
   renderTicker();
+  renderLibrary();
   $('hijri').textContent = new Intl.DateTimeFormat(localeFor(lang), {timeZone:tz, day:'numeric', month:'long', year:'numeric', calendar:'islamic-umalqura'}).format(new Date());
   $('greg').textContent = new Intl.DateTimeFormat(localeFor(lang), {timeZone:tz, weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date());
   tick();
@@ -428,36 +662,74 @@ function renderPrayers(){
     </div>`).join('');
 }
 
+function renderLibrary(){
+  const grid = $('libGrid');
+  grid.innerHTML = PORTALS.map(item => `
+    <a class="lib-card" href="${item.url}" data-nav data-url="${item.url}" data-name="${lang==='ar'?item.ar:item.en}">
+      <span class="lib-icon">${item.icon}</span>
+      <span class="lib-name">${lang==='ar'?item.ar:item.en}</span>
+      <span class="lib-action">${t('open')}</span>
+    </a>
+  `).join('');
+  grid.querySelectorAll('.lib-card').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      openPortal(a.dataset.url, a.dataset.name, a);
+    });
+  });
+
+  const dgrid = $('directGrid');
+  dgrid.innerHTML = DIRECT_BLUE.map((item, idx) => `
+    <a class="direct-card blue" href="${item.primary}" data-nav data-blue="${idx}">
+      <span class="direct-icon">${item.icon}</span>
+      <span class="direct-name">${lang==='ar'?item.ar:item.en}</span>
+      <span class="direct-action">${t('listen')}</span>
+    </a>
+  `).join('') + `
+    <a class="direct-card yellow" href="${APPS_DIRECT.url}" data-nav data-apps="1">
+      <span class="direct-icon">${APPS_DIRECT.icon}</span>
+      <span class="direct-name">${lang==='ar'?APPS_DIRECT.ar:APPS_DIRECT.en}</span>
+      <span class="direct-action">${t('openCard')}</span>
+    </a>`;
+
+  dgrid.querySelectorAll('[data-blue]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      openReciter(Number(a.dataset.blue), a);
+    });
+  });
+  const y = dgrid.querySelector('.direct-card.yellow');
+  if (y) y.addEventListener('click', (e) => {
+    e.preventDefault();
+    openApps(e.currentTarget);
+  });
+}
+
 /* ---------- Ticker ---------- */
-let tickerSeg = '', tickerPeriod = 0, tickerX = 0, tickerLast = 0;
+let tickerSeg = '';
 function renderTicker(){
-  const items = ['مرحبا بكم', 'Athan Pro', 'TowMes™', 'تقبل الله صلاتكم'];
+  const items = lang === 'ar'
+    ? ['مرحبا بكم', 'Athan Pro', 'TowMes™', 'تقبل الله صلاتكم']
+    : ['Welcome', 'Athan Pro', 'TowMes™', 'May Allah accept your prayers'];
   tickerSeg = items.map(x => `<span>${x}</span>`).join('');
   buildTicker();
 }
 function buildTicker(){
   const track = $('track'), box = track.parentElement;
+  track.style.animation = 'none';
   track.innerHTML = tickerSeg;
   const single = track.scrollWidth || 1;
-  const copies = Math.max(2, Math.ceil(box.clientWidth * 2 / single) + 1);
+  const copies = Math.max(2, Math.ceil((box.clientWidth * 2) / single) + 1);
   track.innerHTML = tickerSeg.repeat(copies);
-  tickerPeriod = single;
+  const speed = mode === 'tv' ? 55 : 40;
+  const duration = single / speed;
+  track.style.setProperty('--shift', `-${single}px`);
+  void track.offsetWidth;
+  track.style.animation = `ticker-scroll ${duration}s linear infinite`;
 }
-function moveTicker(now){
-  const track = $('track');
-  const dt = Math.min(0.1, (now - tickerLast) / 1000 || 0);
-  tickerLast = now;
-  const speed = mode === 'tv' ? 90 : 70;
-  tickerX -= speed * dt;
-  if (tickerPeriod && tickerX <= -tickerPeriod) tickerX += tickerPeriod;
-  track.style.transform = `translate3d(${tickerX.toFixed(2)}px,0,0)`;
-  requestAnimationFrame(moveTicker);
-}
-requestAnimationFrame(now => { tickerLast = now; moveTicker(now); });
 window.addEventListener('resize', () => { buildTicker(); fitStage(); });
 
 /* ---------- Prayer times ---------- */
-// Next prayer in the city's own time zone
 function nextPrayer(){
   if (!data) return null;
   const now = cityNow(data.tz);
@@ -467,7 +739,6 @@ function nextPrayer(){
     const secs = h*3600 + m*60;
     if (secs > now.secs) return {p, t: cleanTime(data.timings[p]), secs};
   }
-  // after Isha: tomorrow's Fajr
   const [h, m] = cleanTime(data.timings.Fajr).split(':').map(Number);
   return {p:'Fajr', t: cleanTime(data.timings.Fajr), secs: h*3600+m*60+86400};
 }
@@ -488,7 +759,6 @@ function tick(){
   $('hM').setAttribute('transform', `rotate(${ma} 50 50)`);
   $('hS').setAttribute('transform', `rotate(${sa} 50 50)`);
 
-  // refresh the times when the city's day changes
   if ((!data || data.key !== now.key) && Date.now() - lastTry > 30000) { lastTry = Date.now(); loadTimings(false); }
 
   const next = nextPrayer();
@@ -502,7 +772,6 @@ function tick(){
     document.querySelectorAll('.pr').forEach(el => el.classList.toggle('next-on', el.dataset.p === next.p));
   }
 
-  // adhan trigger: once per prayer per city day
   if (data && enabled) {
     for (const p of ADHAN_OF) {
       if (cleanTime(data.timings[p]) === now.hm) {
@@ -540,7 +809,11 @@ function play(){
   player.src = m.src;
   player.volume = volume/100;
   const p = player.play();
-  if (p && p.catch) p.catch(() => { setHint(t('blocked')); chime(); });
+  if (p && p.catch) p.catch(err => {
+    if (err && err.name === 'NotAllowedError') setHint(t('blocked'));
+    else setHint(t('noSrc'));
+    chime();
+  });
 }
 function stopAudio(){ try { player.pause(); player.currentTime = 0; } catch(e){} }
 
@@ -553,7 +826,6 @@ function announce(p){
   } catch(e){}
 }
 
-// Volume: + and − in steps of 10
 function setVolume(v){
   volume = Math.max(0, Math.min(100, Math.round(v)));
   store.set('volume', String(volume));
@@ -564,16 +836,419 @@ function setVolume(v){
 /* ---------- Controls ---------- */
 function setHint(msg){ $('hint').textContent = msg || (enabled ? t('on') : t('off')); }
 
-function fillSelects(){
-  const cs = $('country');
-  cs.innerHTML = COUNTRIES.map(c => `<option value="${c.c}">${labelsFor(c)}</option>`).join('');
-  cs.value = countryCode;
-  const ms = $('muezzin');
-  ms.innerHTML = MUEZZINS.map(m => `<option value="${m.id}">${lang === 'ar' ? m.ar : m.en}</option>`).join('');
-  ms.value = muezzinId;
+function fillPickerLabels(){
+  const c = cfg();
+  $('countryBtn').innerHTML = `<span>${labelsFor(c)}</span>`;
+  const m = muezzin();
+  $('muezzinBtn').innerHTML = `<span>${lang === 'ar' ? m.ar : m.en}</span>`;
 }
 
-/* TV mode: the 1920px TV canvas is scaled to fit whatever screen it is on */
+function anyOverlayOpen(){
+  return $('pickerOverlay').classList.contains('open') ||
+         $('qrOverlay').classList.contains('open') ||
+         $('webOverlay').classList.contains('open');
+}
+function syncModalLock(){
+  document.body.classList.toggle('modal-open', anyOverlayOpen());
+}
+
+/* ---------- Picker ---------- */
+function openPicker(type, trigger){
+  pickerType = type;
+  pickerReturnFocus = trigger || null;
+  $('pickerTitle').textContent = type === 'country' ? t('country') : t('muezzin');
+  renderPickerItems();
+  $('pickerOverlay').classList.add('open');
+  $('pickerOverlay').setAttribute('aria-hidden', 'false');
+  syncModalLock();
+  setTimeout(() => {
+    const items = document.querySelectorAll('.picker-item');
+    const active = document.querySelector('.picker-item.active') || items[0];
+    if (active) active.focus();
+  }, 0);
+}
+
+function closePicker(){
+  $('pickerOverlay').classList.remove('open');
+  $('pickerOverlay').setAttribute('aria-hidden', 'true');
+  pickerType = null;
+  syncModalLock();
+  if (pickerReturnFocus) {
+    try { pickerReturnFocus.focus(); } catch(e){}
+    pickerReturnFocus = null;
+  }
+}
+
+function renderPickerItems(){
+  const list = $('pickerList');
+  if (pickerType === 'country') {
+    list.innerHTML = COUNTRIES.map(c => {
+      const active = c.c === countryCode;
+      return `<button class="picker-item ${active?'active':''}" data-value="${c.c}" type="button">
+        <span>${labelsFor(c)}</span>${active?'<span class="check">✓</span>':''}
+      </button>`;
+    }).join('');
+    list.querySelectorAll('.picker-item').forEach(btn => {
+      btn.onclick = () => {
+        countryCode = btn.dataset.value;
+        store.set('country', countryCode);
+        data = null; loadingKey = '';
+        loadTimings(true);
+        fillPickerLabels();
+        closePicker();
+      };
+    });
+  } else if (pickerType === 'muezzin') {
+    list.innerHTML = MUEZZINS.map(m => {
+      const active = m.id === muezzinId;
+      const name = lang === 'ar' ? m.ar : m.en;
+      return `<button class="picker-item ${active?'active':''}" data-value="${m.id}" type="button">
+        <span>${name}</span>${active?'<span class="check">✓</span>':''}
+      </button>`;
+    }).join('');
+    list.querySelectorAll('.picker-item').forEach(btn => {
+      btn.onclick = () => {
+        muezzinId = btn.dataset.value;
+        store.set('muezzin', muezzinId);
+        setHint();
+        fillPickerLabels();
+        closePicker();
+      };
+    });
+  }
+}
+
+/* ---------- QR ---------- */
+function showQR(url, title) {
+  $('qrTitle').textContent = title;
+  $('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(url)}&size=400x400&margin=10`;
+  $('qrHint').textContent = t('openQR');
+  $('qrClose').textContent = t('close');
+  $('qrOverlay').classList.add('open');
+  $('qrOverlay').setAttribute('aria-hidden', 'false');
+  syncModalLock();
+  setTimeout(() => $('qrClose').focus(), 0);
+}
+
+function closeQR() {
+  $('qrOverlay').classList.remove('open');
+  $('qrOverlay').setAttribute('aria-hidden', 'true');
+  syncModalLock();
+}
+
+/* ---------- Smart loader / proxy ---------- */
+function fetchWithTimeout(url, ms) {
+  return new Promise((resolve, reject) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch(e){} reject(new Error('timeout')); }, ms);
+    fetch(url, { signal: ctrl.signal, cache: 'no-store' })
+      .then(r => { clearTimeout(timer); resolve(r); })
+      .catch(e => { clearTimeout(timer); reject(e); });
+  });
+}
+
+async function fetchHtmlSmart(url) {
+  // 1) direct fetch (works when CORS allowed, e.g. GitHub Pages)
+  try {
+    const r = await fetchWithTimeout(url, 6000);
+    if (r && r.ok) {
+      const ct = (r.headers.get('content-type') || '').toLowerCase();
+      if (!ct || ct.includes('html') || ct.includes('text')) {
+        const txt = await r.text();
+        if (txt && txt.length > 100) return txt;
+      }
+    }
+  } catch(e){}
+
+  // 2) CORS proxies
+  const proxies = [
+    u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+    u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+    u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+    u => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`
+  ];
+  for (const fn of proxies) {
+    try {
+      const r = await fetchWithTimeout(fn(url), 9000);
+      if (!r || !r.ok) continue;
+      const txt = await r.text();
+      if (!txt || txt.length < 100) continue;
+      if (txt.trim().startsWith('{')) {
+        try {
+          const j = JSON.parse(txt);
+          if (j && j.contents && j.contents.length > 100) return j.contents;
+        } catch(e){}
+      }
+      if (/<[a-z][\s\S]*>/i.test(txt)) return txt;
+    } catch(e){}
+  }
+  return null;
+}
+
+function extractRedirect(html, baseUrl){
+  if (!html) return null;
+  let m = html.match(/<meta[^>]+http-equiv=["']?refresh["']?[^>]+content=["'][^"']*url=([^"';>]+)/i);
+  if (m) { try { return new URL(m[1].trim(), baseUrl).href; } catch(e){} }
+  if (html.length < 8000) {
+    m = html.match(/(?:window\.)?location(?:\.href)?\s*=\s*["']([^"']+)["']/i);
+    if (m) { try { return new URL(m[1], baseUrl).href; } catch(e){} }
+    m = html.match(/location\.replace\(["']([^"']+)["']\)/i);
+    if (m) { try { return new URL(m[1], baseUrl).href; } catch(e){} }
+  }
+  return null;
+}
+
+function buildSrcdoc(html, baseUrl, opts = {}) {
+  html = html || '';
+  html = html.replace(/<meta[^>]+http-equiv=["']?(refresh|content-security-policy)["']?[^>]*>/gi, '');
+  html = html.replace(/<base[^>]*>/gi, '');
+
+  const baseTag = `<base href="${baseUrl}">`;
+  const aggressive = opts.isApps ? false : true;
+
+  const darkCss = aggressive ? `
+    html, body { background:#000 !important; color:#f6f0de !important; font-family:'Amiri', serif !important; margin:0; padding:12px; line-height:1.7; }
+    div, section, main, article, header, footer, nav, aside, ul, ol, li, table, tbody, tr, td, th, p, span, h1, h2, h3, h4, h5, h6 {
+      background-color: transparent !important;
+      color: #f6f0de !important;
+      border-color: rgba(212,175,55,.35) !important;
+    }
+    a, a * { color: #f3dd8a !important; text-decoration: none !important; }
+    a:hover { text-decoration: underline !important; }
+    h1,h2,h3,h4 { color:#f3dd8a !important; border-bottom:2px solid #3b82f6 !important; padding-bottom:6px !important; }
+    button, input, select { background:#111 !important; color:#f3dd8a !important; border:1px solid rgba(212,175,55,.4) !important; padding:6px 10px; border-radius:8px; }
+    img, audio, video { max-width:100% !important; }
+    table { width:100%; border-collapse:collapse; }
+    td, th { padding:8px; border-bottom:1px solid rgba(185,28,28,.3) !important; }
+  ` : `
+    html, body { background:#000 !important; color:#f6f0de !important; font-family:'Amiri', serif !important; margin:0; padding:12px; }
+    a { color:#f3dd8a !important; }
+  `;
+
+  const styleBlock = `
+    <meta name="referrer" content="no-referrer">
+    <meta name="color-scheme" content="dark">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>${darkCss}</style>
+  `;
+
+  const scriptBlock = `
+    <script>
+      (function(){
+        document.addEventListener('click', function(e){
+          var t = e.target;
+          var a = (t && t.closest) ? t.closest('a') : null;
+          if (!a || !a.href) return;
+          var href = a.getAttribute('href');
+          if (!href || href.indexOf('javascript:') === 0 || href.charAt(0) === '#') return;
+          var abs = a.href;
+          if (/\\.(apk|zip|exe|pdf)(\\?|$)/i.test(abs)) {
+            return; // allow direct download in WebView
+          }
+          if (/\\.(mp3|ogg|wav|m4a|aac)(\\?|$)/i.test(abs)) {
+            e.preventDefault();
+            parent.postMessage({type:'towmes-play-audio', url:abs, title:(a.textContent||'').trim()}, '*');
+            return;
+          }
+          if (/^https?:/i.test(abs)) {
+            e.preventDefault();
+            parent.postMessage({type:'towmes-navigate', url:abs, title:(a.textContent||'').trim()}, '*');
+          }
+        }, true);
+      })();
+    <\/script>
+  `;
+
+  if (/<head[^>]*>/i.test(html)) {
+    html = html.replace(/<head([^>]*)>/i, (m, attrs) => `<head${attrs}>${baseTag}`);
+    html = html.replace(/<\/head>/i, () => `${styleBlock}${scriptBlock}</head>`);
+  } else if (/<html[^>]*>/i.test(html)) {
+    html = html.replace(/<html([^>]*)>/i, (m, attrs) => `<html${attrs}><head>${baseTag}${styleBlock}${scriptBlock}</head>`);
+  } else {
+    html = `<!DOCTYPE html><html><head>${baseTag}${styleBlock}${scriptBlock}</head><body>${html}</body></html>`;
+  }
+  return html;
+}
+
+/* ---------- Web overlay ---------- */
+function prepareWebOverlay(title, url, trigger){
+  webCurrentTitle = title;
+  webCurrentUrl = url;
+  webReturnFocus = trigger || null;
+
+  $('webTitle').textContent = title;
+  $('webUrl').textContent = url;
+  $('webUrl').href = url;
+  $('webLoading').textContent = t('loadingPage');
+  $('webLoading').style.display = 'grid';
+  $('webFrameBtn').textContent = t('browse');
+
+  stopWebAudio();
+  $('webOverlay').classList.add('open');
+  $('webOverlay').setAttribute('aria-hidden', 'false');
+  syncModalLock();
+  setTimeout(() => $('webClose').focus(), 0);
+  return ++webLoadSeq;
+}
+
+function closeWebOverlay() {
+  webLoadSeq++;
+  $('webOverlay').classList.remove('open');
+  $('webOverlay').setAttribute('aria-hidden', 'true');
+  stopWebAudio();
+  try { $('webFrame').src = 'about:blank'; $('webFrame').removeAttribute('srcdoc'); } catch(e){}
+  syncModalLock();
+  if (webReturnFocus) {
+    try { webReturnFocus.focus(); } catch(e){}
+    webReturnFocus = null;
+  }
+}
+
+/* Portal -> direct iframe */
+function openPortal(url, title, trigger){
+  const seq = prepareWebOverlay(title, url, trigger);
+  webCurrentType = 'iframe';
+  webCurrentUrl = url;
+  webCurrentSrcdoc = '';
+  $('webFrame').removeAttribute('srcdoc');
+  $('webFrame').src = url;
+}
+
+/* Blue reciter -> proxy/srcdoc first, fallback mp3quran iframe */
+async function openReciter(idx, trigger){
+  const item = DIRECT_BLUE[idx];
+  if (!item) return;
+  const title = lang === 'ar' ? item.ar : item.en;
+  const seq = prepareWebOverlay(title, item.primary, trigger);
+  const html = await fetchHtmlSmart(item.primary);
+  if (seq !== webLoadSeq) return;
+
+  if (html) {
+    const doc = buildSrcdoc(html, item.primary);
+    webCurrentType = 'srcdoc';
+    webCurrentSrcdoc = doc;
+    webCurrentUrl = item.primary;
+    $('webUrl').textContent = item.primary; $('webUrl').href = item.primary;
+    $('webFrame').removeAttribute('src');
+    $('webFrame').srcdoc = doc;
+    $('webLoading').style.display = 'none';
+  } else {
+    // fallback inside app to same reciter on mp3quran
+    webCurrentType = 'iframe';
+    webCurrentUrl = item.fallback;
+    webCurrentSrcdoc = '';
+    $('webUrl').textContent = item.fallback; $('webUrl').href = item.fallback;
+    $('webFrame').removeAttribute('srcdoc');
+    $('webFrame').src = item.fallback;
+    setTimeout(() => { if (seq === webLoadSeq) $('webLoading').style.display = 'none'; }, 7000);
+  }
+}
+
+/* Yellow apps -> fetch GitHub page (and resolve redirects), display inside */
+async function openApps(trigger){
+  const title = lang === 'ar' ? APPS_DIRECT.ar : APPS_DIRECT.en;
+  const seq = prepareWebOverlay(title, APPS_DIRECT.url, trigger);
+  let html = await fetchHtmlSmart(APPS_DIRECT.url);
+  if (seq !== webLoadSeq) return;
+
+  let base = APPS_DIRECT.url;
+  if (html) {
+    const redir = extractRedirect(html, base);
+    if (redir && redir !== base) {
+      const html2 = await fetchHtmlSmart(redir);
+      if (seq !== webLoadSeq) return;
+      if (html2) { html = html2; base = redir; }
+    }
+  }
+  if (seq !== webLoadSeq) return;
+
+  if (html) {
+    const doc = buildSrcdoc(html, base, {isApps:true});
+    webCurrentType = 'srcdoc';
+    webCurrentSrcdoc = doc;
+    webCurrentUrl = base;
+    $('webUrl').textContent = base; $('webUrl').href = base;
+    $('webFrame').removeAttribute('src');
+    $('webFrame').srcdoc = doc;
+    $('webLoading').style.display = 'none';
+  } else {
+    webCurrentType = 'iframe';
+    webCurrentUrl = APPS_DIRECT.url;
+    webCurrentSrcdoc = '';
+    $('webUrl').textContent = APPS_DIRECT.url; $('webUrl').href = APPS_DIRECT.url;
+    $('webFrame').removeAttribute('srcdoc');
+    $('webFrame').src = APPS_DIRECT.url;
+    setTimeout(() => { if (seq === webLoadSeq) $('webLoading').style.display = 'none'; }, 7000);
+  }
+}
+
+function isIframeFriendly(url){
+  try {
+    const u = new URL(url);
+    if (u.hostname.endsWith('mp3quran.net')) return true;
+    if (u.hostname === 'surahquran.com' && !u.pathname.startsWith('/mp3/')) return true;
+    if (u.hostname === 'ubu-creator.github.io') return true;
+  } catch(e){}
+  return false;
+}
+
+async function openSmartUrl(url, title){
+  const seq = prepareWebOverlay(title || url, url, null);
+  if (isIframeFriendly(url)) {
+    webCurrentType = 'iframe';
+    webCurrentUrl = url;
+    webCurrentSrcdoc = '';
+    $('webUrl').textContent = url; $('webUrl').href = url;
+    $('webFrame').removeAttribute('srcdoc');
+    $('webFrame').src = url;
+    return;
+  }
+  const html = await fetchHtmlSmart(url);
+  if (seq !== webLoadSeq) return;
+  if (html) {
+    const doc = buildSrcdoc(html, url);
+    webCurrentType = 'srcdoc';
+    webCurrentSrcdoc = doc;
+    webCurrentUrl = url;
+    $('webUrl').textContent = url; $('webUrl').href = url;
+    $('webFrame').removeAttribute('src');
+    $('webFrame').srcdoc = doc;
+    $('webLoading').style.display = 'none';
+  } else {
+    webCurrentType = 'iframe';
+    webCurrentUrl = url;
+    webCurrentSrcdoc = '';
+    $('webUrl').textContent = url; $('webUrl').href = url;
+    $('webFrame').removeAttribute('srcdoc');
+    $('webFrame').src = url;
+    setTimeout(() => { if (seq === webLoadSeq) $('webLoading').style.display = 'none'; }, 7000);
+  }
+}
+
+/* ---------- Internal web audio ---------- */
+const webAudio = $('webAudio');
+function playWebAudio(url, title) {
+  $('webAudioTitle').textContent = title || url;
+  $('webAudioBar').hidden = false;
+  webAudio.src = url;
+  webAudio.play().catch(() => {});
+}
+function stopWebAudio() {
+  try { webAudio.pause(); webAudio.src = ''; } catch(e){}
+  $('webAudioBar').hidden = true;
+  $('webAudioTitle').textContent = '';
+}
+
+window.addEventListener('message', (e) => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.type === 'towmes-play-audio' && e.data.url) {
+    playWebAudio(e.data.url, e.data.title);
+  } else if (e.data.type === 'towmes-navigate' && e.data.url) {
+    openSmartUrl(e.data.url, e.data.title || webCurrentTitle);
+  }
+});
+
+/* ---------- TV scale ---------- */
 function fitStage(){
   const st = $('stage'), app = st.firstElementChild;
   if (mode !== 'tv') { st.style.height = ''; app.style.transform = ''; app.style.transformOrigin = ''; return; }
@@ -588,34 +1263,40 @@ function setTexts(){
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   $('lblHijri').textContent = t('hijri');
   $('lblGreg').textContent = t('greg');
+  $('libTitle').textContent = t('library');
   $('langAr').setAttribute('aria-pressed', lang === 'ar');
   $('langEn').setAttribute('aria-pressed', lang === 'en');
+  $('modePhone').textContent = t('phoneMode');
+  $('modeTv').textContent = t('tvMode');
   $('enable').textContent = enabled ? t('disable') : t('enable');
   $('enable').classList.toggle('on', enabled);
   $('enable').classList.toggle('primary', !enabled);
   $('test').textContent = t('test');
   $('stop').textContent = t('stop');
   $('lblVol').textContent = t('volume');
-  $('country').setAttribute('aria-label', t('country'));
-  $('muezzin').setAttribute('aria-label', t('muezzin'));
+  $('sideUp').setAttribute('aria-label', t('up'));
+  $('sideDown').setAttribute('aria-label', t('down'));
   $('modePhone').setAttribute('aria-pressed', mode === 'phone');
   $('modeTv').setAttribute('aria-pressed', mode === 'tv');
   document.body.dataset.mode = mode;
-  fillSelects();
+  fillPickerLabels();
   setHint();
   render();
 }
 
-function setMode(m){ mode = m; store.set('mode', m); setTexts(); }
+function setMode(m){ mode = m; setTexts(); }
 function setLang(l){ lang = l; store.set('lang', l); setTexts(); }
 
 async function toggleEnable(){
   enabled = !enabled;
   store.set('enabled', enabled ? '1' : '0');
   if (enabled) {
-    // unlock audio from this tap, so later adhans can play
-    player.src = muezzin().src || '';
-    if (player.src) { player.volume = 0; player.play().then(() => { player.pause(); player.volume = volume/100; }).catch(() => {}); }
+    const m = muezzin();
+    if (m.src) {
+      player.src = m.src;
+      player.volume = 0;
+      player.play().then(() => { player.pause(); player.volume = volume/100; }).catch(() => {});
+    }
     try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch(e){}
     try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
   } else {
@@ -624,6 +1305,7 @@ async function toggleEnable(){
   }
   setTexts();
 }
+
 document.addEventListener('visibilitychange', async () => {
   if (enabled && document.visibilityState === 'visible' && 'wakeLock' in navigator) {
     try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
@@ -631,7 +1313,7 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible') tick();
 });
 
-/* ---------- Side scroll icon: hold to scroll slowly, tap for a step ---------- */
+/* ---------- Side scroll ---------- */
 let holdRaf = 0, holdDir = 0;
 function holdStep(){ window.scrollBy(0, holdDir * 1.2); holdRaf = requestAnimationFrame(holdStep); }
 function stopHold(){ cancelAnimationFrame(holdRaf); holdRaf = 0; holdDir = 0; }
@@ -645,14 +1327,19 @@ function stopHold(){ cancelAnimationFrame(holdRaf); holdRaf = 0; holdDir = 0; }
   });
   ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, stopHold));
   b.addEventListener('contextmenu', e => e.preventDefault());
-  // keyboard / remote OK (click with no pointer): a step of the page
   b.addEventListener('click', e => { if (e.detail === 0) window.scrollBy({top: dir * 260, behavior: 'smooth'}); });
 });
 
-/* ---------- TV remote / keyboard navigation ---------- */
+/* ---------- TV remote / keyboard ---------- */
 function focusables(){
+  if ($('webOverlay').classList.contains('open')) {
+    return [$('webClose'), $('webQR'), $('webUrl'), $('webFrameBtn')];
+  }
+  if ($('qrOverlay').classList.contains('open')) return [$('qrClose')];
+  if ($('pickerOverlay').classList.contains('open')) return [...document.querySelectorAll('.picker-item')];
   return [...document.querySelectorAll('[data-nav]')].filter(el => !el.disabled && el.getClientRects().length > 0);
 }
+
 function moveFocus(dir){
   const els = focusables();
   const cur = document.activeElement;
@@ -672,13 +1359,20 @@ function moveFocus(dir){
   }
   if (best) best.focus();
 }
+
 document.addEventListener('keydown', e => {
   const map = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down'};
   if (map[e.key]) {
-    if (document.activeElement && document.activeElement.tagName === 'SELECT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;
-    e.preventDefault(); moveFocus(map[e.key]);
+    e.preventDefault();
+    moveFocus(map[e.key]);
+    return;
   }
-  if (e.key === 'Escape' || e.key === 'Back' || e.key === 'GoBack') stopAudio();
+  if (e.key === 'Escape' || e.key === 'Back' || e.key === 'GoBack') {
+    if ($('qrOverlay').classList.contains('open')) { closeQR(); return; }
+    if ($('webOverlay').classList.contains('open')) { closeWebOverlay(); return; }
+    if ($('pickerOverlay').classList.contains('open')) { closePicker(); return; }
+    stopAudio();
+  }
 });
 
 /* ---------- Wiring ---------- */
@@ -686,26 +1380,73 @@ $('langAr').onclick = () => setLang('ar');
 $('langEn').onclick = () => setLang('en');
 $('modePhone').onclick = () => setMode('phone');
 $('modeTv').onclick = () => setMode('tv');
-$('country').onchange = e => { countryCode = e.target.value; store.set('country', countryCode); data = null; loadingKey = ''; loadTimings(true); setTexts(); };
-$('muezzin').onchange = e => { muezzinId = e.target.value; store.set('muezzin', muezzinId); setHint(); };
+$('countryBtn').onclick = () => openPicker('country', $('countryBtn'));
+$('muezzinBtn').onclick = () => openPicker('muezzin', $('muezzinBtn'));
 $('enable').onclick = toggleEnable;
-$('test').onclick = () => { stopAudio(); play(); };
+$('test').onclick = () => {
+  stopAudio(); play();
+  if (data) {
+    const now = cityNow(data.tz);
+    for (const p of ADHAN_OF) {
+      if (cleanTime(data.timings[p]) === now.hm) {
+        const id = `${data.c}-${now.key}-${p}`;
+        if (id !== lastPlayed) { lastPlayed = id; store.set('lastPlayed', id); }
+      }
+    }
+  }
+};
 $('stop').onclick = stopAudio;
 $('volUp').onclick = () => setVolume(volume + 10);
 $('volDown').onclick = () => setVolume(volume - 10);
+$('pickerClose').onclick = closePicker;
+$('pickerOverlay').onclick = e => { if (e.target === $('pickerOverlay')) closePicker(); };
+$('qrClose').onclick = closeQR;
+$('qrOverlay').onclick = e => { if (e.target === $('qrOverlay')) closeQR(); };
+$('webClose').onclick = closeWebOverlay;
+$('webQR').onclick = () => {
+  if (webCurrentUrl) showQR(webCurrentUrl, webCurrentTitle);
+};
+$('webUrl').onclick = (e) => {
+  e.preventDefault();
+  if (webCurrentUrl) showQR(webCurrentUrl, webCurrentTitle);
+};
+$('webFrameBtn').onclick = () => {
+  if (!webCurrentUrl) return;
+  $('webLoading').textContent = t('loadingPage');
+  $('webLoading').style.display = 'grid';
+  if (webCurrentType === 'srcdoc' && webCurrentSrcdoc) {
+    $('webFrame').srcdoc = '';
+    setTimeout(() => {
+      $('webFrame').srcdoc = webCurrentSrcdoc;
+      $('webLoading').style.display = 'none';
+    }, 60);
+  } else {
+    const u = webCurrentUrl;
+    $('webFrame').src = 'about:blank';
+    setTimeout(() => { $('webFrame').src = u; }, 60);
+  }
+};
+$('webAudioStop').onclick = () => stopWebAudio();
+$('webFrame').addEventListener('load', () => {
+  $('webLoading').style.display = 'none';
+});
 
 /* start */
-fillSelects();
+mode = detectDeviceMode();
 setTexts();
 setVolume(volume);
 loadTimings(false);
 setInterval(tick, 1000);
+
 window.addEventListener('resize', () => {
-  if (!store.get('mode', null)) {
-    const m = innerWidth >= 1100 && !matchMedia('(pointer:coarse)').matches ? 'tv' : 'phone';
-    if (m !== mode) setMode(m);
-  }
+  buildTicker();
+  fitStage();
 });
+
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => { fitStage(); buildTicker(); }, 150);
+});
+
 if (enabled && 'wakeLock' in navigator) navigator.wakeLock.request('screen').then(w => wakeLock = w).catch(() => {});
 })();
 </script>
