@@ -110,7 +110,7 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 .lib-name{font-size:17px;font-weight:700;text-align:center;color:var(--ink);line-height:1.4}
 .lib-action{font-size:12px;color:var(--gold);border:1px solid var(--line);padding:4px 14px;border-radius:999px;margin-top:2px;font-weight:700;letter-spacing:.3px}
 
-/* direct cards (blue closed + yellow) */
+/* direct cards */
 .direct-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
 .direct-card{position:relative;display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:16px;text-decoration:none;overflow:hidden;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .direct-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 55%)}
@@ -139,16 +139,7 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 .picker-item.active{border-color:var(--gold);background:var(--card-on);color:var(--gold-hi)}
 .picker-item .check{color:var(--gold);font-size:18px;flex-shrink:0}
 
-/* qr overlay */
-.qr-overlay{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(0,0,0,.9);padding:20px}
-.qr-overlay.open{display:grid}
-.qr-box{background:#000;border:1px solid var(--gold);border-radius:22px;padding:26px;text-align:center;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.9)}
-.qr-title{font-size:24px;color:var(--gold-hi);margin-bottom:16px;font-weight:700;line-height:1.4;padding-bottom:10px;border-bottom:2px solid var(--blue)}
-.qr-img{width:240px;height:240px;border-radius:14px;background:#fff;padding:10px;display:block;margin:0 auto}
-.qr-hint{font-size:14px;color:var(--muted);margin:16px 0;font-weight:600}
-.qr-box .btn{padding:12px 24px;min-width:140px}
-
-/* web (iframe/srcdoc) overlay */
+/* web overlay */
 .web-overlay{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:rgba(0,0,0,.92);backdrop-filter:blur(4px);padding:14px}
 .web-overlay.open{display:grid}
 .web-box{background:#000;border:1px solid var(--gold);border-radius:22px;width:min(100%,980px);height:min(88vh,860px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.95)}
@@ -166,13 +157,11 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 .web-audio-stop{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold-hi);font-size:12px;font-weight:700}
 #webAudio{width:100%;height:34px}
 
-/* inner bar: QR left, URL center, browse right */
+/* inner bar */
 .web-inner-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#050505;border-top:1px solid var(--line)}
-.web-url{color:var(--gold-hi);font-size:12px;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:center;flex:1;order:2;cursor:pointer}
+.web-url{color:var(--gold-hi);font-size:12px;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:center;flex:1;cursor:pointer}
 .web-btn{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold-hi);font-size:13px;font-weight:700;background:rgba(0,0,0,.4);flex-shrink:0}
 .web-btn:hover{border-color:var(--gold);background:var(--card-on)}
-.web-btn-qr{order:1}
-.web-btn-browse{order:3}
 .web-note{padding:6px 12px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);text-align:center;line-height:1.5;direction:ltr}
 
 /* side scroll */
@@ -242,10 +231,6 @@ body[data-mode="tv"] .picker-item .check{font-size:26px}
 body[data-mode="tv"] .picker-head{padding:22px 28px}
 body[data-mode="tv"] .picker-close{width:48px;height:48px;font-size:20px}
 body[data-mode="tv"] .picker-list{padding:14px;gap:8px}
-body[data-mode="tv"] .qr-title{font-size:32px;padding-bottom:14px}
-body[data-mode="tv"] .qr-img{width:360px;height:360px}
-body[data-mode="tv"] .qr-hint{font-size:22px}
-body[data-mode="tv"] .qr-box .btn{font-size:20px;padding:16px 32px}
 body[data-mode="tv"] .web-box{width:min(96vw,1600px);height:min(90vh,920px)}
 body[data-mode="tv"] .web-title{font-size:30px}
 body[data-mode="tv"] .web-btn{height:44px;padding:0 18px;font-size:18px}
@@ -353,15 +338,6 @@ body[data-mode="tv"] .web-note{font-size:16px;padding:10px 20px}
   </div>
 </div>
 
-<div class="qr-overlay" id="qrOverlay" aria-hidden="true">
-  <div class="qr-box" role="dialog" aria-modal="true">
-    <div class="qr-title" id="qrTitle"></div>
-    <img class="qr-img" id="qrImg" alt="QR Code">
-    <div class="qr-hint" id="qrHint"></div>
-    <button class="btn" id="qrClose" type="button" data-nav></button>
-  </div>
-</div>
-
 <div class="web-overlay" id="webOverlay" aria-hidden="true">
   <div class="web-box" role="dialog" aria-modal="true" aria-labelledby="webTitle">
     <div class="web-head">
@@ -380,8 +356,7 @@ body[data-mode="tv"] .web-note{font-size:16px;padding:10px 20px}
       <audio id="webAudio" controls preload="none"></audio>
     </div>
     <div class="web-inner-bar">
-      <button class="web-btn web-btn-qr" id="webQR" type="button" data-nav>QR</button>
-      <a class="web-url" id="webUrl" href="#" data-nav></a>
+      <a class="web-url" id="webUrl" href="#" target="_blank" rel="noopener" data-nav></a>
       <button class="web-btn web-btn-browse" id="webFrameBtn" type="button" data-nav>تصفح</button>
     </div>
     <div class="web-note">Developed By TowMes®</div>
@@ -405,7 +380,7 @@ const T = {
     notifTitle:'حَانَ وَقْتُ', hijri:'الهِجْرِيّ', greg:'المِيلَادِيّ',
     phoneMode:'وَضْعُ الهَاتِف', tvMode:'وَضْعُ التِّلْفَاز',
     library:'المَكْتَبَةُ الإِسْلَامِيَّة', open:'زِيَارَة', openCard:'فَتْح', listen:'اسْتِمَاع',
-    openQR:'اِمْسَحْ الرَّمْزَ بِهَاتِفِك', close:'إِغْلَاق',
+    close:'إِغْلَاق',
     up:'أَعْلَى', down:'أَسْفَل', browse:'تَصَفُّح', loadingPage:'جَارٍ تَحْمِيلُ الصَّفْحَة…',
     loadFail:'تَعَذَّرَ تَحْمِيلُ الصَّفْحَة دَاخِلَ التَّطْبِيق.'
   },
@@ -418,7 +393,7 @@ const T = {
     notifTitle:'Prayer time', hijri:'Hijri', greg:'Gregorian',
     phoneMode:'Phone mode', tvMode:'TV mode',
     library:'Islamic Library', open:'Visit', openCard:'Open', listen:'Listen',
-    openQR:'Scan the code with your phone', close:'Close',
+    close:'Close',
     up:'Up', down:'Down', browse:'Browse', loadingPage:'Loading page…',
     loadFail:'Could not load page inside the app.'
   }
@@ -480,12 +455,20 @@ const PORTALS = [
   {icon:'🎙️', ar:'محمد صديق المنشاوي', en:'Mohamed Siddiq Al-Minshawi', url:'https://www.mp3quran.net/ar/minsh'}
 ];
 
-/* ---------- Direct blue cards (internal proxy -> fallback iframe) ---------- */
+/* ---------- Direct blue cards (الروابط المطلوبة) ---------- */
 const DIRECT_BLUE = [
-  {icon:'🎙️', ar:'عبد الباسط عبد الصمد', en:'Abdul Basit Abdul Samad',
-   primary:'https://surahquran.com/mp3/Abdulbaset/', fallback:'https://www.mp3quran.net/ar/abdulbasit'},
-  {icon:'🎙️', ar:'محمود خليل الحصري', en:'Mahmoud Khalil Al-Husary',
-   primary:'https://surahquran.com/mp3/Al-Hussary/', fallback:'https://www.mp3quran.net/ar/hosary'}
+  {
+    icon:'🎙️',
+    ar:'عبد الباسط عبد الصمد',
+    en:'Abdul Basit Abdul Samad',
+    url:'https://surahquran.com/mp3/Abdulbaset/'
+  },
+  {
+    icon:'🎙️',
+    ar:'محمود خليل الحصري',
+    en:'Mahmoud Khalil Al-Husary',
+    url:'https://surahquran.com/mp3/Al-Hussary/'
+  }
 ];
 
 /* ---------- Yellow apps card ---------- */
@@ -534,7 +517,7 @@ let pickerReturnFocus = null;
 let webLoadSeq = 0;
 let webCurrentUrl = '';
 let webCurrentTitle = '';
-let webCurrentType = 'iframe'; // 'iframe' | 'srcdoc'
+let webCurrentType = 'iframe';
 let webCurrentSrcdoc = '';
 let webReturnFocus = null;
 
@@ -545,7 +528,7 @@ const muezzin = () => MUEZZINS.find(m => m.id === muezzinId) || MUEZZINS[0];
 const pad = n => String(n).padStart(2,'0');
 const cleanTime = s => (s || '--:--').split(' ')[0].slice(0,5);
 
-/* ---------- Time (Morocco = UTC+0 always) ---------- */
+/* ---------- Time ---------- */
 const FIXED_OFFSET = {'Africa/Casablanca': 0};
 function cityNow(tz){
   if (FIXED_OFFSET[tz] !== undefined) {
@@ -570,6 +553,28 @@ function tzLabel(tz){
     const off = (parts.find(p => p.type === 'timeZoneName') || {}).value || '';
     return `${tz.split('/').pop().replace(/_/g,' ')} (${off.replace('GMT','UTC') || 'UTC'})`;
   } catch(e){ return tz; }
+}
+
+/* ---------- Hijri date fix ---------- */
+const HIJRI_MONTHS = {
+  ar: ['مُحَرَّم','صَفَر','رَبِيع الأَوَّل','رَبِيع الآخِر','جُمَادَى الأُولَى','جُمَادَى الآخِرَة','رَجَب','شَعْبَان','رَمَضَان','شَوَّال','ذُو القَعْدَة','ذُو الحِجَّة'],
+  en: ['Muharram','Safar','Rabi\' al-Awwal','Rabi\' al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Sha\'ban','Ramadan','Shawwal','Dhu al-Qi\'dah','Dhu al-Hijjah']
+};
+function hijriParts(tz){
+  const opts = {timeZone: tz, day:'numeric', month:'numeric', year:'numeric'};
+  const locales = ['en-u-ca-islamic-umalqura', 'en-u-ca-islamic', 'en-u-ca-islamic-civil'];
+  for (const loc of locales) {
+    try {
+      const f = new Intl.DateTimeFormat(loc, opts);
+      const p = {};
+      f.formatToParts(new Date()).forEach(x => { if (x.type !== 'literal') p[x.type] = x.value; });
+      const day = parseInt(p.day, 10);
+      const month = parseInt(p.month, 10);
+      const year = parseInt(p.year, 10);
+      if (day >= 1 && day <= 30 && month >= 1 && month <= 12 && year > 1000) return {day, month, year};
+    } catch(e){}
+  }
+  return null;
 }
 
 /* ---------- Data ---------- */
@@ -646,7 +651,9 @@ function render(){
   renderPrayers();
   renderTicker();
   renderLibrary();
-  $('hijri').textContent = new Intl.DateTimeFormat(localeFor(lang), {timeZone:tz, day:'numeric', month:'long', year:'numeric', calendar:'islamic-umalqura'}).format(new Date());
+  const hp = hijriParts(tz);
+  const monthName = hp ? HIJRI_MONTHS[lang === 'ar' ? 'ar' : 'en'][hp.month - 1] : '';
+  $('hijri').textContent = hp ? `${hp.day} ${monthName} ${hp.year}${lang === 'ar' ? ' هـ' : ' AH'}` : '';
   $('greg').textContent = new Intl.DateTimeFormat(localeFor(lang), {timeZone:tz, weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date());
   tick();
   fitStage();
@@ -680,7 +687,7 @@ function renderLibrary(){
 
   const dgrid = $('directGrid');
   dgrid.innerHTML = DIRECT_BLUE.map((item, idx) => `
-    <a class="direct-card blue" href="${item.primary}" data-nav data-blue="${idx}">
+    <a class="direct-card blue" href="${item.url}" data-nav data-blue="${idx}">
       <span class="direct-icon">${item.icon}</span>
       <span class="direct-name">${lang==='ar'?item.ar:item.en}</span>
       <span class="direct-action">${t('listen')}</span>
@@ -695,13 +702,16 @@ function renderLibrary(){
   dgrid.querySelectorAll('[data-blue]').forEach(a => {
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      openReciter(Number(a.dataset.blue), a);
+      const item = DIRECT_BLUE[Number(a.dataset.blue)];
+      if (!item) return;
+      const title = lang === 'ar' ? item.ar : item.en;
+      openPortal(item.url, title, a);
     });
   });
   const y = dgrid.querySelector('.direct-card.yellow');
   if (y) y.addEventListener('click', (e) => {
     e.preventDefault();
-    openApps(e.currentTarget);
+    openPortal(APPS_DIRECT.url, lang === 'ar' ? APPS_DIRECT.ar : APPS_DIRECT.en, e.currentTarget);
   });
 }
 
@@ -845,7 +855,6 @@ function fillPickerLabels(){
 
 function anyOverlayOpen(){
   return $('pickerOverlay').classList.contains('open') ||
-         $('qrOverlay').classList.contains('open') ||
          $('webOverlay').classList.contains('open');
 }
 function syncModalLock(){
@@ -918,24 +927,6 @@ function renderPickerItems(){
   }
 }
 
-/* ---------- QR ---------- */
-function showQR(url, title) {
-  $('qrTitle').textContent = title;
-  $('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(url)}&size=400x400&margin=10`;
-  $('qrHint').textContent = t('openQR');
-  $('qrClose').textContent = t('close');
-  $('qrOverlay').classList.add('open');
-  $('qrOverlay').setAttribute('aria-hidden', 'false');
-  syncModalLock();
-  setTimeout(() => $('qrClose').focus(), 0);
-}
-
-function closeQR() {
-  $('qrOverlay').classList.remove('open');
-  $('qrOverlay').setAttribute('aria-hidden', 'true');
-  syncModalLock();
-}
-
 /* ---------- Smart loader / proxy ---------- */
 function fetchWithTimeout(url, ms) {
   return new Promise((resolve, reject) => {
@@ -948,7 +939,6 @@ function fetchWithTimeout(url, ms) {
 }
 
 async function fetchHtmlSmart(url) {
-  // 1) direct fetch (works when CORS allowed, e.g. GitHub Pages)
   try {
     const r = await fetchWithTimeout(url, 6000);
     if (r && r.ok) {
@@ -960,7 +950,6 @@ async function fetchHtmlSmart(url) {
     }
   } catch(e){}
 
-  // 2) CORS proxies
   const proxies = [
     u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
     u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
@@ -1043,7 +1032,7 @@ function buildSrcdoc(html, baseUrl, opts = {}) {
           if (!href || href.indexOf('javascript:') === 0 || href.charAt(0) === '#') return;
           var abs = a.href;
           if (/\\.(apk|zip|exe|pdf)(\\?|$)/i.test(abs)) {
-            return; // allow direct download in WebView
+            return;
           }
           if (/\\.(mp3|ogg|wav|m4a|aac)(\\?|$)/i.test(abs)) {
             e.preventDefault();
@@ -1112,74 +1101,6 @@ function openPortal(url, title, trigger){
   webCurrentSrcdoc = '';
   $('webFrame').removeAttribute('srcdoc');
   $('webFrame').src = url;
-}
-
-/* Blue reciter -> proxy/srcdoc first, fallback mp3quran iframe */
-async function openReciter(idx, trigger){
-  const item = DIRECT_BLUE[idx];
-  if (!item) return;
-  const title = lang === 'ar' ? item.ar : item.en;
-  const seq = prepareWebOverlay(title, item.primary, trigger);
-  const html = await fetchHtmlSmart(item.primary);
-  if (seq !== webLoadSeq) return;
-
-  if (html) {
-    const doc = buildSrcdoc(html, item.primary);
-    webCurrentType = 'srcdoc';
-    webCurrentSrcdoc = doc;
-    webCurrentUrl = item.primary;
-    $('webUrl').textContent = item.primary; $('webUrl').href = item.primary;
-    $('webFrame').removeAttribute('src');
-    $('webFrame').srcdoc = doc;
-    $('webLoading').style.display = 'none';
-  } else {
-    // fallback inside app to same reciter on mp3quran
-    webCurrentType = 'iframe';
-    webCurrentUrl = item.fallback;
-    webCurrentSrcdoc = '';
-    $('webUrl').textContent = item.fallback; $('webUrl').href = item.fallback;
-    $('webFrame').removeAttribute('srcdoc');
-    $('webFrame').src = item.fallback;
-    setTimeout(() => { if (seq === webLoadSeq) $('webLoading').style.display = 'none'; }, 7000);
-  }
-}
-
-/* Yellow apps -> fetch GitHub page (and resolve redirects), display inside */
-async function openApps(trigger){
-  const title = lang === 'ar' ? APPS_DIRECT.ar : APPS_DIRECT.en;
-  const seq = prepareWebOverlay(title, APPS_DIRECT.url, trigger);
-  let html = await fetchHtmlSmart(APPS_DIRECT.url);
-  if (seq !== webLoadSeq) return;
-
-  let base = APPS_DIRECT.url;
-  if (html) {
-    const redir = extractRedirect(html, base);
-    if (redir && redir !== base) {
-      const html2 = await fetchHtmlSmart(redir);
-      if (seq !== webLoadSeq) return;
-      if (html2) { html = html2; base = redir; }
-    }
-  }
-  if (seq !== webLoadSeq) return;
-
-  if (html) {
-    const doc = buildSrcdoc(html, base, {isApps:true});
-    webCurrentType = 'srcdoc';
-    webCurrentSrcdoc = doc;
-    webCurrentUrl = base;
-    $('webUrl').textContent = base; $('webUrl').href = base;
-    $('webFrame').removeAttribute('src');
-    $('webFrame').srcdoc = doc;
-    $('webLoading').style.display = 'none';
-  } else {
-    webCurrentType = 'iframe';
-    webCurrentUrl = APPS_DIRECT.url;
-    webCurrentSrcdoc = '';
-    $('webUrl').textContent = APPS_DIRECT.url; $('webUrl').href = APPS_DIRECT.url;
-    $('webFrame').removeAttribute('srcdoc');
-    $('webFrame').src = APPS_DIRECT.url;
-    setTimeout(() => { if (seq === webLoadSeq) $('webLoading').style.display = 'none'; }, 7000);
-  }
 }
 
 function isIframeFriendly(url){
@@ -1333,9 +1254,8 @@ function stopHold(){ cancelAnimationFrame(holdRaf); holdRaf = 0; holdDir = 0; }
 /* ---------- TV remote / keyboard ---------- */
 function focusables(){
   if ($('webOverlay').classList.contains('open')) {
-    return [$('webClose'), $('webQR'), $('webUrl'), $('webFrameBtn')];
+    return [$('webClose'), $('webUrl'), $('webFrameBtn')];
   }
-  if ($('qrOverlay').classList.contains('open')) return [$('qrClose')];
   if ($('pickerOverlay').classList.contains('open')) return [...document.querySelectorAll('.picker-item')];
   return [...document.querySelectorAll('[data-nav]')].filter(el => !el.disabled && el.getClientRects().length > 0);
 }
@@ -1368,7 +1288,6 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape' || e.key === 'Back' || e.key === 'GoBack') {
-    if ($('qrOverlay').classList.contains('open')) { closeQR(); return; }
     if ($('webOverlay').classList.contains('open')) { closeWebOverlay(); return; }
     if ($('pickerOverlay').classList.contains('open')) { closePicker(); return; }
     stopAudio();
@@ -1400,16 +1319,7 @@ $('volUp').onclick = () => setVolume(volume + 10);
 $('volDown').onclick = () => setVolume(volume - 10);
 $('pickerClose').onclick = closePicker;
 $('pickerOverlay').onclick = e => { if (e.target === $('pickerOverlay')) closePicker(); };
-$('qrClose').onclick = closeQR;
-$('qrOverlay').onclick = e => { if (e.target === $('qrOverlay')) closeQR(); };
 $('webClose').onclick = closeWebOverlay;
-$('webQR').onclick = () => {
-  if (webCurrentUrl) showQR(webCurrentUrl, webCurrentTitle);
-};
-$('webUrl').onclick = (e) => {
-  e.preventDefault();
-  if (webCurrentUrl) showQR(webCurrentUrl, webCurrentTitle);
-};
 $('webFrameBtn').onclick = () => {
   if (!webCurrentUrl) return;
   $('webLoading').textContent = t('loadingPage');
