@@ -117,13 +117,9 @@ body[data-mode="phone"] .seg button{padding:4px 9px;font-size:11px}
 .direct-card:active{transform:scale(.98)}
 .direct-card.blue{color:#fff;border:1px solid #3b82f6;background:linear-gradient(135deg,#1d4ed8,#0b1e4d);box-shadow:0 6px 22px rgba(59,130,246,.25)}
 .direct-card.blue:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(59,130,246,.45)}
-.direct-card.yellow{color:#000;border:1px solid #f3dd8a;background:linear-gradient(135deg,#f3dd8a,#d4af37);box-shadow:0 6px 22px rgba(212,175,55,.3);grid-column:1/-1}
-.direct-card.yellow:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(212,175,55,.5)}
 .direct-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex-shrink:0;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12)}
-.direct-card.yellow .direct-icon{border-color:rgba(0,0,0,.2);background:rgba(0,0,0,.1)}
 .direct-name{flex:1;font-size:16px;font-weight:700;line-height:1.35;text-align:start}
 .direct-action{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.15);flex-shrink:0}
-.direct-card.yellow .direct-action{border-color:rgba(0,0,0,.25);background:rgba(0,0,0,.08);color:#000}
 
 /* picker modal */
 .picker-overlay{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);padding:20px}
@@ -218,12 +214,11 @@ body[data-mode="tv"] .lib-card{padding:22px 16px 20px}
 body[data-mode="tv"] .lib-icon{width:76px;height:76px;font-size:36px}
 body[data-mode="tv"] .lib-name{font-size:24px}
 body[data-mode="tv"] .lib-action{font-size:16px;padding:7px 18px}
-body[data-mode="tv"] .direct-grid{grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+body[data-mode="tv"] .direct-grid{grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
 body[data-mode="tv"] .direct-card{padding:20px 18px;gap:14px}
 body[data-mode="tv"] .direct-icon{width:64px;height:64px;font-size:32px}
 body[data-mode="tv"] .direct-name{font-size:22px}
 body[data-mode="tv"] .direct-action{font-size:16px;padding:8px 18px}
-body[data-mode="tv"] .direct-card.yellow{grid-column:auto}
 body[data-mode="tv"] .picker{width:min(100%,900px);max-height:85vh}
 body[data-mode="tv"] .picker-title{font-size:32px}
 body[data-mode="tv"] .picker-item{font-size:24px;padding:20px 26px}
@@ -379,7 +374,7 @@ const T = {
     on:'التَّنْبِيهُ مُفَعَّل، وَسَيُرْفَعُ الأَذَانُ فِي وَقْتِ كُلِّ صَلَاة', off:'التَّنْبِيهُ مُتَوَقِّف',
     notifTitle:'حَانَ وَقْتُ', hijri:'الهِجْرِيّ', greg:'المِيلَادِيّ',
     phoneMode:'وَضْعُ الهَاتِف', tvMode:'وَضْعُ التِّلْفَاز',
-    library:'المَكْتَبَةُ الإِسْلَامِيَّة', open:'زِيَارَة', openCard:'فَتْح', listen:'اسْتِمَاع',
+    library:'المَكْتَبَةُ الإِسْلَامِيَّة', open:'زِيَارَة', listen:'اسْتِمَاع',
     close:'إِغْلَاق',
     up:'أَعْلَى', down:'أَسْفَل', browse:'تَصَفُّح', loadingPage:'جَارٍ تَحْمِيلُ الصَّفْحَة…',
     loadFail:'تَعَذَّرَ تَحْمِيلُ الصَّفْحَة دَاخِلَ التَّطْبِيق.'
@@ -392,7 +387,7 @@ const T = {
     on:'Alerts on, adhan will play at each prayer time', off:'Alerts are off',
     notifTitle:'Prayer time', hijri:'Hijri', greg:'Gregorian',
     phoneMode:'Phone mode', tvMode:'TV mode',
-    library:'Islamic Library', open:'Visit', openCard:'Open', listen:'Listen',
+    library:'Islamic Library', open:'Visit', listen:'Listen',
     close:'Close',
     up:'Up', down:'Down', browse:'Browse', loadingPage:'Loading page…',
     loadFail:'Could not load page inside the app.'
@@ -455,29 +450,21 @@ const PORTALS = [
   {icon:'🎙️', ar:'محمد صديق المنشاوي', en:'Mohamed Siddiq Al-Minshawi', url:'https://www.mp3quran.net/ar/minsh'}
 ];
 
-/* ---------- Direct blue cards (الروابط المطلوبة) ---------- */
+/* ---------- Direct blue cards (الرابطين الجديدين) ---------- */
 const DIRECT_BLUE = [
   {
     icon:'🎙️',
     ar:'عبد الباسط عبد الصمد',
     en:'Abdul Basit Abdul Samad',
-    url:'https://surahquran.com/mp3/Abdulbaset/'
+    url:'https://quran.com/ar/reciters/1'
   },
   {
     icon:'🎙️',
     ar:'محمود خليل الحصري',
     en:'Mahmoud Khalil Al-Husary',
-    url:'https://surahquran.com/mp3/Al-Hussary/'
+    url:'https://el-hosary.com/egbroadcast/'
   }
 ];
-
-/* ---------- Yellow apps card ---------- */
-const APPS_DIRECT = {
-  icon:'📱',
-  ar:'حمّل تطبيقاتنا هنا',
-  en:'Download our apps',
-  url:'https://ubu-creator.github.io/AppsTowMes-/'
-};
 
 const PRAYERS = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
 const ADHAN_OF = ['Fajr','Dhuhr','Asr','Maghrib','Isha'];
@@ -692,12 +679,7 @@ function renderLibrary(){
       <span class="direct-name">${lang==='ar'?item.ar:item.en}</span>
       <span class="direct-action">${t('listen')}</span>
     </a>
-  `).join('') + `
-    <a class="direct-card yellow" href="${APPS_DIRECT.url}" data-nav data-apps="1">
-      <span class="direct-icon">${APPS_DIRECT.icon}</span>
-      <span class="direct-name">${lang==='ar'?APPS_DIRECT.ar:APPS_DIRECT.en}</span>
-      <span class="direct-action">${t('openCard')}</span>
-    </a>`;
+  `).join('');
 
   dgrid.querySelectorAll('[data-blue]').forEach(a => {
     a.addEventListener('click', (e) => {
@@ -707,11 +689,6 @@ function renderLibrary(){
       const title = lang === 'ar' ? item.ar : item.en;
       openPortal(item.url, title, a);
     });
-  });
-  const y = dgrid.querySelector('.direct-card.yellow');
-  if (y) y.addEventListener('click', (e) => {
-    e.preventDefault();
-    openPortal(APPS_DIRECT.url, lang === 'ar' ? APPS_DIRECT.ar : APPS_DIRECT.en, e.currentTarget);
   });
 }
 
@@ -974,28 +951,12 @@ async function fetchHtmlSmart(url) {
   return null;
 }
 
-function extractRedirect(html, baseUrl){
-  if (!html) return null;
-  let m = html.match(/<meta[^>]+http-equiv=["']?refresh["']?[^>]+content=["'][^"']*url=([^"';>]+)/i);
-  if (m) { try { return new URL(m[1].trim(), baseUrl).href; } catch(e){} }
-  if (html.length < 8000) {
-    m = html.match(/(?:window\.)?location(?:\.href)?\s*=\s*["']([^"']+)["']/i);
-    if (m) { try { return new URL(m[1], baseUrl).href; } catch(e){} }
-    m = html.match(/location\.replace\(["']([^"']+)["']\)/i);
-    if (m) { try { return new URL(m[1], baseUrl).href; } catch(e){} }
-  }
-  return null;
-}
-
-function buildSrcdoc(html, baseUrl, opts = {}) {
+function buildSrcdoc(html, baseUrl) {
   html = html || '';
   html = html.replace(/<meta[^>]+http-equiv=["']?(refresh|content-security-policy)["']?[^>]*>/gi, '');
   html = html.replace(/<base[^>]*>/gi, '');
-
   const baseTag = `<base href="${baseUrl}">`;
-  const aggressive = opts.isApps ? false : true;
-
-  const darkCss = aggressive ? `
+  const darkCss = `
     html, body { background:#000 !important; color:#f6f0de !important; font-family:'Amiri', serif !important; margin:0; padding:12px; line-height:1.7; }
     div, section, main, article, header, footer, nav, aside, ul, ol, li, table, tbody, tr, td, th, p, span, h1, h2, h3, h4, h5, h6 {
       background-color: transparent !important;
@@ -1009,18 +970,13 @@ function buildSrcdoc(html, baseUrl, opts = {}) {
     img, audio, video { max-width:100% !important; }
     table { width:100%; border-collapse:collapse; }
     td, th { padding:8px; border-bottom:1px solid rgba(185,28,28,.3) !important; }
-  ` : `
-    html, body { background:#000 !important; color:#f6f0de !important; font-family:'Amiri', serif !important; margin:0; padding:12px; }
-    a { color:#f3dd8a !important; }
   `;
-
   const styleBlock = `
     <meta name="referrer" content="no-referrer">
     <meta name="color-scheme" content="dark">
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     <style>${darkCss}</style>
   `;
-
   const scriptBlock = `
     <script>
       (function(){
@@ -1031,9 +987,6 @@ function buildSrcdoc(html, baseUrl, opts = {}) {
           var href = a.getAttribute('href');
           if (!href || href.indexOf('javascript:') === 0 || href.charAt(0) === '#') return;
           var abs = a.href;
-          if (/\\.(apk|zip|exe|pdf)(\\?|$)/i.test(abs)) {
-            return;
-          }
           if (/\\.(mp3|ogg|wav|m4a|aac)(\\?|$)/i.test(abs)) {
             e.preventDefault();
             parent.postMessage({type:'towmes-play-audio', url:abs, title:(a.textContent||'').trim()}, '*');
@@ -1047,7 +1000,6 @@ function buildSrcdoc(html, baseUrl, opts = {}) {
       })();
     <\/script>
   `;
-
   if (/<head[^>]*>/i.test(html)) {
     html = html.replace(/<head([^>]*)>/i, (m, attrs) => `<head${attrs}>${baseTag}`);
     html = html.replace(/<\/head>/i, () => `${styleBlock}${scriptBlock}</head>`);
@@ -1095,7 +1047,7 @@ function closeWebOverlay() {
 
 /* Portal -> direct iframe */
 function openPortal(url, title, trigger){
-  const seq = prepareWebOverlay(title, url, trigger);
+  prepareWebOverlay(title, url, trigger);
   webCurrentType = 'iframe';
   webCurrentUrl = url;
   webCurrentSrcdoc = '';
@@ -1108,7 +1060,8 @@ function isIframeFriendly(url){
     const u = new URL(url);
     if (u.hostname.endsWith('mp3quran.net')) return true;
     if (u.hostname === 'surahquran.com' && !u.pathname.startsWith('/mp3/')) return true;
-    if (u.hostname === 'ubu-creator.github.io') return true;
+    if (u.hostname === 'quran.com') return true;
+    if (u.hostname === 'el-hosary.com') return true;
   } catch(e){}
   return false;
 }
